@@ -195,5 +195,12 @@ test.describe('S0.7 — Jornada Crítica Vitrine -> Sacola -> Checkout & Varredu
         axeSummaries.map((s) => `${s.route}=${s.violationCount} violations`).join(' | ')
     )
     expect(axeSummaries.length).toBe(5)
+
+    for (const summary of axeSummaries) {
+      expect(
+        summary.violations,
+        `Violações WCAG 2.2 AA em ${summary.route} (${summary.viewport}): ${JSON.stringify(summary.violations)}`
+      ).toEqual([])
+    }
   })
 })

@@ -2,99 +2,26 @@
   {
     "route": "/",
     "viewport": "desktop",
-    "violationCount": 2,
-    "violations": [
-      {
-        "id": "color-contrast",
-        "impact": "serious",
-        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-        "nodesCount": 3,
-        "targets": [
-          ".pt-8 > p",
-          ".md\\:mt-0 > p:nth-child(1)",
-          ".px-2"
-        ]
-      },
-      {
-        "id": "target-size",
-        "impact": "serious",
-        "description": "Ensure touch targets have sufficient size and space",
-        "nodesCount": 31,
-        "targets": [
-          "button[title=\"Azul Serenity\"]",
-          "a[href$=\"conjunto-babadinho\"] > .px-0\\.5.items-start.mt-1 > .mt-2\\.5.gap-1\\.5.flex-wrap > .border-black\\/20[title=\"Verde Militar\"][aria-label=\"Cor Verde Militar\"]",
-          "a[href$=\"conjunto-babadinho\"] > .px-0\\.5.items-start.mt-1 > .mt-2\\.5.gap-1\\.5.flex-wrap > .border-black\\/20[title=\"Vermelho\"][aria-label=\"Cor Vermelho\"]",
-          ".ring-1[title=\"Amarelo Manteiga\"][aria-label=\"Cor Amarelo Manteiga\"]",
-          "button[title=\"Areia / Nude\"]"
-        ]
-      }
-    ]
+    "violationCount": 0,
+    "violations": []
   },
   {
     "route": "/produto/conjunto-babadinho",
     "viewport": "desktop",
-    "violationCount": 2,
-    "violations": [
-      {
-        "id": "color-contrast",
-        "impact": "serious",
-        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-        "nodesCount": 4,
-        "targets": [
-          ".truncate.absolute.w-full",
-          ".pt-8 > p",
-          ".mt-2 > p:nth-child(1)",
-          ".px-2"
-        ]
-      },
-      {
-        "id": "target-size",
-        "impact": "serious",
-        "description": "Ensure touch targets have sufficient size and space",
-        "nodesCount": 11,
-        "targets": [
-          "a[href$=\"vestido-gabe\"] > .px-0\\.5.mt-1.items-start > .mt-2\\.5.gap-1\\.5.flex-wrap > .ring-1[title=\"Preto\"][aria-label=\"Cor Preto\"]",
-          "button[title=\"Branco\"]",
-          "a[href$=\"vestido-gabe\"] > .px-0\\.5.mt-1.items-start > .mt-2\\.5.gap-1\\.5.flex-wrap > .border-black\\/20[aria-label=\"Cor Verde Militar\"][title=\"Verde Militar\"]",
-          "button[aria-label=\"Cor Vermelho\"]",
-          ".ring-1[title=\"Off-White\"][aria-label=\"Cor Off-White\"]"
-        ]
-      }
-    ]
+    "violationCount": 0,
+    "violations": []
   },
   {
     "route": "/checkout",
     "viewport": "desktop",
-    "violationCount": 1,
-    "violations": [
-      {
-        "id": "color-contrast",
-        "impact": "serious",
-        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-        "nodesCount": 1,
-        "targets": [
-          ".absolute"
-        ]
-      }
-    ]
+    "violationCount": 0,
+    "violations": []
   },
   {
     "route": "/rastreio",
     "viewport": "desktop",
-    "violationCount": 1,
-    "violations": [
-      {
-        "id": "color-contrast",
-        "impact": "serious",
-        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-        "nodesCount": 3,
-        "targets": [
-          ".pt-8 > p",
-          ".mt-2 > p:nth-child(1)",
-          ".px-2"
-        ]
-      }
-    ]
+    "violationCount": 0,
+    "violations": []
   },
   {
     "route": "/admin/login",

@@ -106,18 +106,18 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 pt-3 border-t border-[var(--color-brand-ivory)]/10 text-[11px] text-[var(--color-brand-ivory)]/65">
+          <p className="mt-3 pt-3 border-t border-[var(--color-brand-ivory)]/15 text-[11px] text-[var(--color-brand-ivory)]/80">
             {EXCHANGE_POLICY_NOTICE}
           </p>
         </div>
 
-        <div className="border-t border-[var(--color-brand-green-surface)] pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-[var(--color-brand-ivory)]/40">
+        <div className="border-t border-[var(--color-brand-green-surface)] pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-[var(--color-brand-ivory)]/80">
           <p>© {new Date().getFullYear()} Use Azevedo. Todos os direitos reservados.</p>
           <div className="mt-2 md:mt-0 flex flex-col md:flex-row items-center gap-4">
             <p>CNPJ: 63.157.524/0001-00 — Use Azevedo Moda Feminina</p>
-            <p className="hidden md:block text-[var(--color-brand-ivory)]/20">•</p>
+            <span aria-hidden="true" className="hidden md:block text-[var(--color-brand-ivory)]/50">•</span>
             <p className="flex items-center gap-1 px-2 py-0.5">
-              Desenvolvido por <a href="https://darkmode.id" target="_blank" rel="noopener noreferrer" className="font-bold text-[var(--color-brand-ivory)] hover:underline opacity-80 hover:opacity-100 transition-opacity">darkmode.id</a>
+              Desenvolvido por <a href="https://darkmode.id" target="_blank" rel="noopener noreferrer" className="font-bold text-[var(--color-brand-ivory)] hover:underline transition-opacity">darkmode.id</a>
             </p>
           </div>
         </div>
