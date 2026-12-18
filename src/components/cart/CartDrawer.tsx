@@ -1,212 +1,155 @@
 'use client'
 
-import { useCartStore } from '@/lib/store/cart'
-import { X, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react'
-import Image from 'next/image'
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { X, ShoppingBag } from 'lucide-react'
+import { useCartStore } from '@/lib/store/cart'
+import { useIsMounted } from '@/hooks/useIsMounted'
+import { formatCurrency } from '@/lib/formatters'
+import CartDrawerItem from './CartDrawerItem'
 
 export default function CartDrawer() {
-  const { 
-    isOpen, 
-    closeCart, 
-    items, 
-    updateQuantity, 
-    removeItem, 
-    getSubtotal,
-    getTotalItems
-  } = useCartStore()
-
-  // Hydration fix for Zustand with Persist
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true)
-  }, [])
+  const { isOpen, closeCart, items, updateQuantity, removeItem, getSubtotal, getTotalItems } =
+    useCartStore()
+  const mounted = useIsMounted()
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const wasOpenRef = useRef(false)
 
   useEffect(() => {
     if (isOpen) {
+      wasOpenRef.current = true
+      previousFocusRef.current = document.activeElement as HTMLElement | null
       document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
+      const focusTimer = requestAnimationFrame(() => closeButtonRef.current?.focus())
+      const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') closeCart()
+      }
+      document.addEventListener('keydown', handleKeyDown)
+      return () => {
+        cancelAnimationFrame(focusTimer)
+        document.removeEventListener('keydown', handleKeyDown)
+        document.body.style.overflow = ''
+      }
     }
-    return () => {
-      document.body.style.overflow = 'unset'
+
+    document.body.style.overflow = ''
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus()
     }
-  }, [isOpen])
+  }, [isOpen, closeCart])
 
   if (!isOpen) return null
 
   const subtotal = getSubtotal()
   const totalItems = getTotalItems()
+  const shippingNotice =
+    subtotal < 199
+      ? `Faltam ${formatCurrency(199 - subtotal)} para Frete Grátis no PIX`
+      : subtotal < 299
+        ? `Frete Grátis no PIX garantido! Faltam ${formatCurrency(299 - subtotal)} para Grátis no Cartão`
+        : 'Você desbloqueou Frete Grátis para PIX e Cartão'
 
   return (
     <div className="fixed inset-0 z-[100] flex justify-end">
-      {/* Overlay */}
-      <div 
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity animate-in fade-in duration-300"
+      <div
+        aria-hidden="true"
         onClick={closeCart}
+        className="absolute inset-0 bg-[var(--color-primary-deep)]/55 backdrop-blur-xs transition-opacity animate-in fade-in duration-300 motion-reduce:animate-none motion-reduce:transition-none"
       />
-      
-      {/* Drawer */}
-      <div className="relative w-full max-w-md h-full bg-[var(--color-brand-offwhite)] shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-white">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-[var(--color-brand-green-deep)]" />
-            <h2 className="text-2xl font-serif text-[var(--color-brand-dark)]">Sua Sacola <span className="text-sm font-sans font-normal text-gray-500">({mounted ? totalItems : 0})</span></h2>
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-drawer-title"
+        className="relative w-full max-w-md h-full bg-[var(--color-surface)] text-[var(--color-on-surface)] border-l border-[var(--color-hairline)] shadow-[0_20px_40px_-15px_oklch(24%_0.02_160_/_0.16)] flex flex-col animate-in slide-in-from-right duration-300 motion-reduce:animate-none motion-reduce:transition-none"
+      >
+        <div className="shrink-0 flex items-center justify-between px-6 py-5 border-b border-[var(--color-hairline)] bg-[var(--color-surface-subtle)]">
+          <div className="flex items-center gap-2.5">
+            <ShoppingBag className="w-5 h-5 text-[var(--color-primary)]" />
+            <h2 id="cart-drawer-title" className="text-2xl font-serif font-semibold text-[var(--color-on-surface)]">
+              Sua Sacola{' '}
+              <span className="font-mono text-sm font-medium text-[var(--color-on-surface-muted)] tabular-nums">
+                ({mounted ? totalItems : 0})
+              </span>
+            </h2>
           </div>
-          <button 
+          <button
+            ref={closeButtonRef}
+            type="button"
             onClick={closeCart}
-            className="p-2 text-gray-400 hover:text-[var(--color-brand-dark)] transition-colors rounded-full hover:bg-gray-100"
             aria-label="Fechar Sacola"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-sm text-[var(--color-on-surface-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface)] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Free Shipping Progress Bar */}
         {mounted && items.length > 0 && (
-          <div className="bg-green-50 px-6 py-4 border-b border-green-100 flex flex-col gap-2">
-            <p className="text-xs font-bold text-center text-[var(--color-brand-green-deep)] tracking-wide">
-              {(() => {
-                if (subtotal < 199) {
-                  return `Faltam R$ ${(199 - subtotal).toFixed(2).replace('.', ',')} para Frete Grátis no PIX`
-                } else if (subtotal < 299) {
-                  return `Frete Grátis no PIX! Faltam R$ ${(299 - subtotal).toFixed(2).replace('.', ',')} para Grátis no Cartão`
-                } else {
-                  return '🎉 Você desbloqueou Frete Grátis para PIX e Cartão!'
-                }
-              })()}
+          <div className="shrink-0 bg-[var(--color-surface-subtle)] px-6 py-4 border-b border-[var(--color-hairline)] flex flex-col gap-2">
+            <p className="text-xs font-medium text-center text-[var(--color-on-surface)] tracking-wide">
+              {shippingNotice}
             </p>
-            <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden relative">
-              <div 
-                className="h-full bg-[var(--color-brand-green-deep)] transition-all duration-500 ease-out"
+            <div className="w-full h-1.5 bg-[var(--color-hairline)] rounded-full overflow-hidden relative">
+              <div
+                className="h-full bg-[var(--color-primary)] transition-all duration-500 ease-out motion-reduce:transition-none"
                 style={{ width: `${Math.min((subtotal / 299) * 100, 100)}%` }}
               />
-              <div className="absolute top-0 bottom-0 left-[66.5%] w-px bg-white/50 z-10" title="Alvo Pix (R$ 199)" />
+              <div aria-hidden="true" className="absolute top-0 bottom-0 left-[66.5%] w-px bg-[var(--color-surface)] z-10" />
             </div>
           </div>
         )}
 
-        {/* Content */}
         <div className="flex-1 overflow-y-auto p-6">
           {!mounted ? null : items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
-              <ShoppingBag className="w-16 h-16 text-gray-300" />
-              <p className="text-[var(--color-brand-muted)] font-light max-w-[250px]">
+              <ShoppingBag className="w-14 h-14 text-[var(--color-on-surface-muted)]" />
+              <p className="text-sm text-[var(--color-on-surface-muted)] max-w-[260px] leading-relaxed">
                 Sua sacola está vazia. Explore nossa coleção mid e plus size.
               </p>
-              <button 
+              <button
+                type="button"
                 onClick={closeCart}
-                className="bg-[var(--color-brand-dark)] text-white px-8 py-3 tracking-widest text-sm font-bold uppercase shadow-md hover:bg-black transition-all"
+                className="min-h-[48px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-on-primary)] px-8 py-3 rounded-sm text-sm font-medium uppercase tracking-wider transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
               >
                 Ver Produtos
               </button>
             </div>
           ) : (
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-5">
               {items.map((item) => (
-                <div key={item.id} className="flex gap-4 border-b border-gray-100 pb-6">
-                  {/* Image */}
-                  <div className="relative w-24 h-32 flex-shrink-0 bg-gray-100 rounded-sm overflow-hidden">
-                    <Image 
-                      src={item.image} 
-                      alt={item.name} 
-                      fill 
-                      className="object-cover" 
-                      sizes="96px"
-                    />
-                  </div>
-                  
-                  {/* Info */}
-                  <div className="flex-1 flex flex-col">
-                    <div className="flex justify-between items-start gap-2">
-                      <h3 className="text-sm font-bold text-[var(--color-brand-dark)] line-clamp-2">
-                        {item.name}
-                      </h3>
-                      <button 
-                        onClick={() => removeItem(item.id)}
-                        className="text-gray-400 hover:text-red-500 transition-colors shrink-0"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                    
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs bg-gray-100 text-[var(--color-brand-dark)] font-bold px-2 py-0.5 rounded-sm">
-                        Tam: {item.size}
-                      </span>
-                      {item.color && (
-                        <span className="text-xs bg-gray-100 text-[var(--color-brand-muted)] font-medium px-2 py-0.5 rounded-sm">
-                          Cor: {item.color}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-2 text-xs text-[var(--color-brand-muted)]">
-                      {item.availability === 'READY_TO_SHIP' 
-                        ? <span className="text-[var(--color-brand-green-deep)] font-bold">Pronta Entrega</span>
-                        : <span className="text-amber-700 font-bold">Sob Encomenda</span>
-                      }
-                    </p>
-
-                    <div className="mt-auto flex items-center justify-between">
-                      {/* Quantity Controls */}
-                      <div className="flex items-center border border-gray-200 rounded-sm">
-                        <button 
-                          onClick={() => updateQuantity(item.id, -1)}
-                          disabled={item.quantity <= 1}
-                          className="px-2 py-1 text-gray-500 hover:bg-gray-100 disabled:opacity-30 transition-colors"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </button>
-                        <span className="text-xs font-bold w-8 text-center">{item.quantity}</span>
-                        <button 
-                          onClick={() => updateQuantity(item.id, 1)}
-                          disabled={item.availability !== 'MADE_TO_ORDER' && item.quantity >= item.maxStock}
-                          className="px-2 py-1 text-gray-500 hover:bg-gray-100 disabled:opacity-30 transition-colors"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
-                      </div>
-
-                      <span className="font-bold text-[var(--color-brand-dark)]">
-                        R$ {(item.price * item.quantity).toFixed(2).replace('.', ',')}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <CartDrawerItem
+                  key={item.id}
+                  item={item}
+                  onUpdateQuantity={updateQuantity}
+                  onRemove={removeItem}
+                />
               ))}
             </div>
           )}
         </div>
 
-        {/* Footer */}
         {mounted && items.length > 0 && (
-          <div className="border-t border-gray-200 p-6 bg-white shadow-[0_-4px_15px_rgba(0,0,0,0.02)]">
-            <div className="flex justify-between items-center mb-4">
-              <span className="text-[var(--color-brand-muted)] text-sm">Subtotal</span>
-              <span className="text-xl font-bold text-[var(--color-brand-green-deep)]">
-                R$ {subtotal.toFixed(2).replace('.', ',')}
+          <div className="shrink-0 border-t border-[var(--color-hairline)] p-6 bg-[var(--color-surface-subtle)]">
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-sm text-[var(--color-on-surface-muted)]">Subtotal</span>
+              <span className="font-mono text-lg font-semibold text-[var(--color-on-surface)] tabular-nums">
+                {formatCurrency(subtotal)}
               </span>
             </div>
-            
-            <p className="text-xs text-gray-500 mb-6 font-light">
+            <p className="text-xs text-[var(--color-on-surface-muted)] mb-5 leading-relaxed">
               Frete e descontos serão calculados na próxima etapa. Entregas via Motoboy RJ ou envios nacionais.
             </p>
-            
-            <Link 
+            <Link
               href="/checkout"
               onClick={closeCart}
-              className="flex w-full items-center justify-center bg-[var(--color-brand-dark)] hover:bg-black text-white font-bold py-4 px-6 tracking-[0.2em] uppercase transition-colors shadow-lg"
+              className="flex w-full min-h-[48px] items-center justify-center bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-on-primary)] text-base font-medium py-3 px-6 rounded-sm tracking-wide transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
             >
               Finalizar Compra
             </Link>
           </div>
         )}
-
       </div>
     </div>
   )

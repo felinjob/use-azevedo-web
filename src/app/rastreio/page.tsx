@@ -6,16 +6,7 @@ import { Package, Truck, CheckCircle, Search, Clock, MapPin } from 'lucide-react
 import Topbar from '@/components/layout/Topbar'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-
-const applyCpfMask = (v: string) => {
-  v = v.replace(/\D/g, "")
-  if (v.length <= 11) {
-    v = v.replace(/(\d{3})(\d)/, "$1.$2")
-    v = v.replace(/(\d{3})(\d)/, "$1.$2")
-    v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2")
-  }
-  return v
-}
+import { applyCpfMask } from '@/lib/formatters'
 
 type TrackedOrder = NonNullable<Awaited<ReturnType<typeof trackOrder>>['order']>
 

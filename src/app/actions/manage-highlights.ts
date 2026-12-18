@@ -2,8 +2,11 @@
 
 import prisma from '@/lib/prisma'
 import { HighlightType } from '@prisma/client'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { CACHE_TAGS } from '@/lib/cache/catalog-cache'
 import { createClient } from '@/lib/supabase/server'
+
+const UNAUTHORIZED_ERROR = 'Unauthorized: Acesso restrito a administradores.'
 
 export interface HighlightFormData {
   title: string
@@ -17,11 +20,26 @@ export interface HighlightFormData {
 
 async function verifyAdminAuth() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) {
-    throw new Error('Unauthorized: Acesso restrito a administradores.')
+    throw new Error(UNAUTHORIZED_ERROR)
   }
   return user
+}
+
+function revalidateHighlightRoutes() {
+  revalidateTag(CACHE_TAGS.banners, { expire: 0 })
+  revalidatePath('/')
+  revalidatePath('/admin/personalizacao')
+}
+
+function sanitizeHighlightError(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message === UNAUTHORIZED_ERROR) {
+    return UNAUTHORIZED_ERROR
+  }
+  return fallback
 }
 
 export async function createHighlight(data: HighlightFormData) {
@@ -50,12 +68,14 @@ export async function createHighlight(data: HighlightFormData) {
       },
     })
 
-    revalidatePath('/')
-    revalidatePath('/admin/personalizacao')
+    revalidateHighlightRoutes()
     return { success: true, highlight }
   } catch (error: unknown) {
     console.error('Error creating banner highlight:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Erro ao criar o destaque.' }
+    return {
+      success: false,
+      error: sanitizeHighlightError(error, 'Erro ao criar o destaque.'),
+    }
   }
 }
 
@@ -77,12 +97,14 @@ export async function updateHighlight(id: string, data: Partial<HighlightFormDat
       data: updateData,
     })
 
-    revalidatePath('/')
-    revalidatePath('/admin/personalizacao')
+    revalidateHighlightRoutes()
     return { success: true, highlight }
   } catch (error: unknown) {
     console.error('Error updating banner highlight:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Erro ao atualizar o destaque.' }
+    return {
+      success: false,
+      error: sanitizeHighlightError(error, 'Erro ao atualizar o destaque.'),
+    }
   }
 }
 
@@ -94,12 +116,14 @@ export async function deleteHighlight(id: string) {
       where: { id },
     })
 
-    revalidatePath('/')
-    revalidatePath('/admin/personalizacao')
+    revalidateHighlightRoutes()
     return { success: true }
   } catch (error: unknown) {
     console.error('Error deleting banner highlight:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Erro ao excluir o destaque.' }
+    return {
+      success: false,
+      error: sanitizeHighlightError(error, 'Erro ao excluir o destaque.'),
+    }
   }
 }
 
@@ -112,11 +136,13 @@ export async function toggleHighlightActive(id: string, currentStatus: boolean) 
       data: { active: !currentStatus },
     })
 
-    revalidatePath('/')
-    revalidatePath('/admin/personalizacao')
+    revalidateHighlightRoutes()
     return { success: true }
   } catch (error: unknown) {
     console.error('Error toggling banner highlight status:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Erro ao alterar o status do destaque.' }
+    return {
+      success: false,
+      error: sanitizeHighlightError(error, 'Erro ao alterar o status do destaque.'),
+    }
   }
 }

@@ -25,6 +25,14 @@ export const DEFAULT_HERO_FRAMING: HeroFramingConfig = {
 const HASH_PREFIX = '#ua-frame='
 
 /**
+ * Checks whether a hero title or subtitle carries meaningful copy (at least 2 letters/digits),
+ * ignoring placeholder punctuation like "'" stored in legacy banner records.
+ */
+export function hasMeaningfulHeroText(text?: string | null): boolean {
+  return Boolean(text && /[\p{L}\p{N}]{2,}/u.test(text.trim()))
+}
+
+/**
  * Extracts the clean image URL (for Next.js <Image />) and the framing configuration
  * stored in the URL hash fragment.
  */

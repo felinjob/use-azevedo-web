@@ -1,0 +1,32 @@
+[
+  {
+    "route": "/",
+    "viewport": "mobile",
+    "violationCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/produto/conjunto-babadinho",
+    "viewport": "mobile",
+    "violationCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/checkout",
+    "viewport": "mobile",
+    "violationCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/rastreio",
+    "viewport": "mobile",
+    "violationCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/admin/login",
+    "viewport": "mobile",
+    "violationCount": 0,
+    "violations": []
+  }
+]

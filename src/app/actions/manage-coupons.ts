@@ -1,8 +1,17 @@
 'use server'
 
 import prisma from '@/lib/prisma'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { CACHE_TAGS } from '@/lib/cache/catalog-cache'
 import { createClient } from '@/lib/supabase/server'
+
+const UNAUTHORIZED_ERROR = 'Unauthorized: Acesso restrito a administradores.'
+
+function revalidateCouponRoutes() {
+  revalidateTag(CACHE_TAGS.coupons, { expire: 0 })
+  revalidatePath('/admin/cupons')
+  revalidatePath('/checkout')
+}
 
 export async function createCoupon(data: {
   code: string
@@ -13,10 +22,12 @@ export async function createCoupon(data: {
   expiresAt?: Date
 }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   if (!user) {
-    return { success: false, error: 'Unauthorized: Acesso restrito a administradores.' }
+    return { success: false, error: UNAUTHORIZED_ERROR }
   }
 
   try {
@@ -28,63 +39,66 @@ export async function createCoupon(data: {
         minOrderValue: data.minOrderValue || null,
         maxUses: data.maxUses || null,
         expiresAt: data.expiresAt || null,
-      }
+      },
     })
-    
-    revalidatePath('/admin/cupons')
-    revalidatePath('/checkout')
-    
+
+    revalidateCouponRoutes()
+
     return { success: true, coupon }
   } catch (error: unknown) {
     if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') {
       return { success: false, error: 'Já existe um cupom com este código.' }
     }
-    return { success: false, error: error instanceof Error ? error.message : 'Erro ao criar cupom.' }
+    console.error('Error creating coupon:', error)
+    return { success: false, error: 'Erro ao criar cupom.' }
   }
 }
 
 export async function toggleCouponStatus(id: string, isActive: boolean) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   if (!user) {
-    return { success: false, error: 'Unauthorized: Acesso restrito a administradores.' }
+    return { success: false, error: UNAUTHORIZED_ERROR }
   }
 
   try {
     await prisma.coupon.update({
       where: { id },
-      data: { isActive }
+      data: { isActive },
     })
-    
-    revalidatePath('/admin/cupons')
-    revalidatePath('/checkout')
-    
+
+    revalidateCouponRoutes()
+
     return { success: true }
   } catch (error: unknown) {
-    return { success: false, error: error instanceof Error ? error.message : 'Erro ao atualizar cupom.' }
+    console.error('Error updating coupon:', error)
+    return { success: false, error: 'Erro ao atualizar cupom.' }
   }
 }
 
 export async function deleteCoupon(id: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   if (!user) {
-    return { success: false, error: 'Unauthorized: Acesso restrito a administradores.' }
+    return { success: false, error: UNAUTHORIZED_ERROR }
   }
 
   try {
     await prisma.coupon.delete({
-      where: { id }
+      where: { id },
     })
-    
-    revalidatePath('/admin/cupons')
-    revalidatePath('/checkout')
-    
+
+    revalidateCouponRoutes()
+
     return { success: true }
   } catch (error: unknown) {
-    return { success: false, error: error instanceof Error ? error.message : 'Erro ao excluir cupom.' }
+    console.error('Error deleting coupon:', error)
+    return { success: false, error: 'Erro ao excluir cupom.' }
   }
 }
-

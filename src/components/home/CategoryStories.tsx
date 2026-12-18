@@ -22,56 +22,72 @@ const DEFAULT_CATEGORIES: StoryCircleItem[] = [
   { id: 'def-4', title: 'Saias & Calças', linkUrl: '/?categoria=saias-calcas-e-shorts', imageUrl: '' },
 ]
 
+const FOCUS_RING =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]'
+
 export default function CategoryStories({ stories = [] }: CategoryStoriesProps) {
-  const displayStories = stories && stories.length > 0 ? stories : DEFAULT_CATEGORIES
+  const displayStories = stories.length > 0 ? stories : DEFAULT_CATEGORIES
 
   return (
-    <section className="bg-[var(--color-brand-canvas)] pt-6 pb-3 border-b border-[var(--color-brand-muted)]/15">
-      <div className="w-full max-w-7xl mx-auto">
-        <div className="w-full overflow-x-auto scrollbar-none" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-          <div 
-            className="flex items-center justify-center gap-5 sm:gap-7 md:gap-9 lg:gap-12 px-4 sm:px-6 lg:px-8 pb-3 md:pb-2 snap-x w-fit min-w-full mx-auto md:flex-wrap" 
-          >
-            {displayStories.map((story) => {
-              const targetUrl = story.linkUrl.includes('#')
-                ? story.linkUrl
-                : story.linkUrl.startsWith('/?')
-                  ? `${story.linkUrl}#colecao`
-                  : story.linkUrl
+    <section
+      aria-label="Capítulos da coleção"
+      className="border-b border-[var(--color-hairline)] bg-[var(--color-surface)] py-5 sm:py-6"
+    >
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div
+          className="flex flex-nowrap items-stretch gap-3 overflow-x-auto pb-1 snap-x sm:gap-4 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:overflow-visible lg:pb-0"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          {displayStories.map((story, idx) => {
+            const targetUrl = story.linkUrl.includes('#')
+              ? story.linkUrl
+              : story.linkUrl.startsWith('/?')
+                ? `${story.linkUrl}#colecao`
+                : story.linkUrl
+            const chapterNumber = String(idx + 1).padStart(2, '0')
+            const imageSrc = story.imageUrl ? parseHeroImage(story.imageUrl).cleanUrl : ''
 
-              return (
-                <Link 
-                  key={story.id} 
-                  href={targetUrl}
-                  className="flex flex-col items-center gap-2 min-w-[76px] sm:min-w-[88px] md:min-w-[96px] snap-start group cursor-pointer"
-                >
-                  <div className="relative w-16 h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 rounded-full p-[2px] bg-[var(--color-brand-green-deep)] ring-2 ring-[var(--color-brand-ivory)] shadow-sm group-hover:scale-105 group-hover:shadow-md transition-all duration-300">
-                    <div className="w-full h-full rounded-full border-2 border-white overflow-hidden relative bg-[var(--color-brand-ivory)]">
-                      {story.imageUrl ? (
-                        <Image 
-                          src={parseHeroImage(story.imageUrl).cleanUrl}
-                          alt={story.title}
-                          fill
-                          className="object-cover group-hover:scale-110 transition-transform duration-500"
-                          sizes="80px"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-[var(--color-brand-ivory)] text-[var(--color-brand-green-deep)] font-serif text-xl font-semibold">
-                          {story.title.charAt(0)}
-                        </div>
-                      )}
+            return (
+              <Link
+                key={story.id}
+                href={targetUrl}
+                className={`group scroll-mb-24 flex min-w-[210px] shrink-0 snap-start items-center gap-3.5 rounded-sm border border-[var(--color-hairline)] bg-[var(--color-surface-subtle)] p-2 pr-4 transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-surface-editorial)] lg:min-w-0 ${FOCUS_RING}`}
+              >
+                <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-sm border border-[var(--color-hairline)] bg-[var(--color-surface-editorial)]">
+                  {imageSrc ? (
+                    <Image
+                      src={imageSrc}
+                      alt=""
+                      aria-hidden="true"
+                      fill
+                      decoding="async"
+                      fetchPriority="low"
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+                      sizes="48px"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="flex h-full w-full items-center justify-center font-serif text-lg font-semibold text-[var(--color-primary)]"
+                    >
+                      {story.title.charAt(0)}
                     </div>
-                  </div>
-                  <span className="text-[11px] sm:text-xs font-medium text-[var(--color-brand-dark)] text-center leading-tight group-hover:text-[var(--color-brand-green-deep)] transition-colors">
+                  )}
+                </div>
+
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-mono text-xs font-medium tabular-nums text-[var(--color-on-surface-muted)]">
+                    {chapterNumber}
+                  </span>
+                  <span className="font-serif text-sm font-semibold leading-snug text-[var(--color-on-surface)] transition-colors group-hover:text-[var(--color-primary)] sm:text-base">
                     {story.title}
                   </span>
-                </Link>
-              )
-            })}
-          </div>
+                </div>
+              </Link>
+            )
+          })}
         </div>
       </div>
     </section>
   )
 }
-

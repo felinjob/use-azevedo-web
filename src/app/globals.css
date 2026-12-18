@@ -1,8 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  --background: #FAF8F5;
-  --foreground: #14231B;
+  --background: var(--color-surface);
+  --foreground: var(--color-on-surface);
+}
+
+@theme {
+  /* ── Use Azevedo Semantic Palette (DESIGN.md — OKLCH) ── */
+  --color-primary: oklch(31.4% 0.065 157.8);
+  --color-primary-hover: oklch(34.9% 0.068 158.9);
+  --color-primary-deep: oklch(22.5% 0.048 158.2);
+  --color-on-primary: oklch(98.0% 0.005 78.3);
+  --color-surface: oklch(98.0% 0.005 78.3);
+  --color-surface-subtle: oklch(95.6% 0.011 84.6);
+  --color-surface-editorial: oklch(94.6% 0.013 84.4);
+  --color-on-surface: oklch(24.0% 0.026 160.3);
+  --color-on-surface-muted: oklch(50.0% 0.027 161.0);
+  --color-accent: oklch(60.0% 0.088 82.6);
+  --color-accent-on-dark: oklch(72.0% 0.088 82.6);
+  --color-accent-subtle: oklch(92.7% 0.025 83.4);
+  --color-hairline: oklch(88.5% 0.014 84.0);
+  --color-focus-ring: oklch(34.9% 0.068 158.9);
+  --color-focus-ring-inverse: oklch(92.7% 0.025 83.4);
+  --color-error: oklch(46.8% 0.152 24.9);
+  --color-on-error: oklch(98.0% 0.005 78.3);
+
+  /* ── Legacy brand-* Aliases (Visual Parity) ── */
+  --color-brand-green-deep: var(--color-primary);
+  --color-brand-green-surface: var(--color-primary-hover);
+  --color-brand-ivory: var(--color-surface-subtle);
+  --color-brand-canvas: var(--color-surface);
+  --color-brand-dark: var(--color-on-surface);
+  --color-brand-muted: var(--color-on-surface-muted);
+  --color-brand-gold: var(--color-accent);
+  --color-brand-gold-light: var(--color-accent-subtle);
+  --color-brand-offwhite: var(--color-surface);
 }
 
 @theme inline {
@@ -11,19 +43,6 @@
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
   --font-serif: var(--font-brand), Georgia, Cambria, "Times New Roman", serif;
-
-  /* ── Use Azevedo Official Palette ── */
-  --color-brand-green-deep: #0B3B24;
-  --color-brand-green-surface: #12452D;
-  --color-brand-ivory: #F4F0E8;
-  --color-brand-canvas: #FAF8F5;
-  --color-brand-dark: #14231B;
-  --color-brand-muted: #5C6E64;
-
-  /* Editorial Warm Gold / Bronze accent with true contrast on light surfaces */
-  --color-brand-gold: #9A7B3E;
-  --color-brand-gold-light: #EFE6D5;
-  --color-brand-offwhite: #FAF8F5;
 }
 
 html {
