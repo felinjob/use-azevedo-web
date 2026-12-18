@@ -6,9 +6,9 @@ import { PrismaClient } from '@prisma/client'
  *   Deve incluir `?pgbouncer=true` para desabilitar prepared statements incompatíveis.
  * - `DIRECT_URL`: conexão direta PostgreSQL (porta 5432), usada apenas pelo Prisma CLI em migrações.
  */
-function warnIfSupabasePoolerMisconfigured(): void {
+function resolveRuntimeDatabaseUrl(): string | undefined {
   const databaseUrl = process.env.DATABASE_URL
-  if (!databaseUrl) return
+  if (!databaseUrl) return undefined
 
   try {
     const parsed = new URL(databaseUrl)
@@ -20,16 +20,32 @@ function warnIfSupabasePoolerMisconfigured(): void {
         '[prisma] DATABASE_URL usa a porta 6543 (PgBouncer Supabase) sem "pgbouncer=true". ' +
           'Configure "?pgbouncer=true" em DATABASE_URL para runtime e mantenha DIRECT_URL (porta 5432) para migrações.'
       )
+      return databaseUrl
+    }
+
+    if (isSupabasePoolerPort && hasPgBouncerFlag) {
+      const currentLimit = Number(parsed.searchParams.get('connection_limit') || 0)
+      if (!Number.isFinite(currentLimit) || currentLimit < 10) {
+        parsed.searchParams.set('connection_limit', '10')
+      }
+      const currentTimeout = Number(parsed.searchParams.get('pool_timeout') || 0)
+      if (!Number.isFinite(currentTimeout) || currentTimeout < 20) {
+        parsed.searchParams.set('pool_timeout', '20')
+      }
+      return parsed.toString()
     }
   } catch {
     // Não bloqueia inicialização caso DATABASE_URL não seja uma URL padrão em ambiente de teste/build.
   }
+
+  return databaseUrl
 }
 
 const prismaClientSingleton = () => {
-  warnIfSupabasePoolerMisconfigured()
+  const runtimeUrl = resolveRuntimeDatabaseUrl()
 
   return new PrismaClient({
+    ...(runtimeUrl ? { datasources: { db: { url: runtimeUrl } } } : {}),
     log: process.env.NODE_ENV === 'production' ? ['error'] : ['warn', 'error'],
   })
 }

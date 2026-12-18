@@ -48,12 +48,17 @@ export function sanitizeDigits(value: string): string {
 
 /**
  * Formata telefone brasileiro para padrão internacional (+55...).
- * @param phone - Telefone limpo (apenas dígitos).
- * @returns String no formato "+5521999999999".
+ * Preserva `+55` apenas quando já há DDI (12+ dígitos iniciados por `55`);
+ * telefones nacionais de 10–11 dígitos (inclusive DDD 55) sempre recebem `+55`.
+ * @param phone - Telefone limpo ou formatado.
+ * @returns String no formato "+5521999999999" ou "+5555999999999".
  */
 export function formatPhoneInternational(phone: string): string {
   const clean = sanitizeDigits(phone)
-  return clean.startsWith('55') ? `+${clean}` : `+55${clean}`
+  if (clean.length >= 12 && clean.startsWith('55')) {
+    return `+${clean}`
+  }
+  return `+55${clean}`
 }
 
 /**
@@ -70,10 +75,14 @@ export function applyCpfMask(value: string): string {
 
 /**
  * Aplica máscara de telefone brasileiro (`(00) 00000-0000` ou `(00) 0000-0000`),
- * truncando em 11 dígitos e aceitando colagem com caracteres especiais.
+ * removendo DDI `55` em colagens/autofill com `+55` (> 11 dígitos) antes de truncar em 11 dígitos.
  */
 export function applyPhoneMask(value: string): string {
-  const digits = sanitizeDigits(value).slice(0, 11)
+  let digits = sanitizeDigits(value)
+  if (digits.length > 11 && digits.startsWith('55')) {
+    digits = digits.slice(2)
+  }
+  digits = digits.slice(0, 11)
   return digits
     .replace(/^(\d{2})(\d)/g, '($1) $2')
     .replace(/(\d)(\d{4})$/, '$1-$2')

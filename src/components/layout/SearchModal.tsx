@@ -167,7 +167,7 @@ export default function SearchModal() {
                       {activeResults.map((product) => (
                         <Link
                           key={product.id}
-                          href={`/produto/${product.slug}`}
+                          href={`/produto/${product.slug}`} prefetch={false}
                           onClick={handleClose}
                           className="flex items-center gap-3 p-2.5 rounded-md bg-white border border-[var(--color-brand-muted)]/15 hover:border-[var(--color-brand-green-deep)] transition-all group"
                         >
