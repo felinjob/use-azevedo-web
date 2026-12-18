@@ -65,29 +65,15 @@
   {
     "route": "/checkout",
     "viewport": "mobile",
-    "violationCount": 2,
+    "violationCount": 1,
     "violations": [
       {
         "id": "color-contrast",
         "impact": "serious",
         "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-        "nodesCount": 2,
+        "nodesCount": 1,
         "targets": [
-          ".absolute",
-          ".font-sans"
-        ]
-      },
-      {
-        "id": "label",
-        "impact": "critical",
-        "description": "Ensure every form element has a label",
-        "nodesCount": 5,
-        "targets": [
-          "input[name=\"address.street\"]",
-          "input[name=\"address.number\"]",
-          "input[name=\"address.neighborhood\"]",
-          "input[name=\"address.city\"]",
-          "input[name=\"address.state\"]"
+          ".absolute"
         ]
       }
     ]

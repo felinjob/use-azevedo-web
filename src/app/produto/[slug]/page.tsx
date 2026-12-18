@@ -108,17 +108,25 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <Topbar />
       <Header />
       
-      <main className="flex-grow bg-[var(--color-brand-canvas)]">
+      <main className="flex-grow bg-[var(--color-surface)] pb-44 md:pb-12">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-brand-muted)] uppercase tracking-wider mb-8">
-            <Link href="/" className="hover:text-[var(--color-brand-green-deep)] transition-colors">Início</Link>
+          <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-on-surface-muted)] uppercase tracking-wider mb-8">
+            <Link
+              href="/"
+              className="hover:text-[var(--color-primary)] transition-colors rounded-sm scroll-mt-28 scroll-mb-44 md:scroll-mb-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
+            >
+              Início
+            </Link>
             <span className="mx-2">/</span>
-            <Link href={`/?categoria=${product.category.slug}#colecao`} className="hover:text-[var(--color-brand-green-deep)] transition-colors">
+            <Link
+              href={`/?categoria=${product.category.slug}#colecao`}
+              className="hover:text-[var(--color-primary)] transition-colors rounded-sm scroll-mt-28 scroll-mb-44 md:scroll-mb-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
+            >
               {product.category.name}
             </Link>
             <span className="mx-2">/</span>
-            <span className="text-[var(--color-brand-dark)] font-bold">{product.name}</span>
+            <span className="text-[var(--color-on-surface)] font-bold">{product.name}</span>
           </nav>
 
           <ProductDetailsView product={serializedProduct} />

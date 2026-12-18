@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { useCartStore } from '@/lib/store/cart'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { SerializedProduct } from '@/lib/serializers'
 import { formatCurrency } from '@/lib/formatters'
 
@@ -12,6 +12,7 @@ interface MobileStickyCartBarProps {
 }
 
 export default function MobileStickyCartBar({ product }: MobileStickyCartBarProps) {
+  const prefersReducedMotion = useReducedMotion()
   const [isVisible, setIsVisible] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
   const { addItem, openCart } = useCartStore()
@@ -77,11 +78,15 @@ export default function MobileStickyCartBar({ product }: MobileStickyCartBarProp
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ y: '100%' }}
-          animate={{ y: 0 }}
-          exit={{ y: '100%' }}
-          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="md:hidden fixed bottom-16 left-0 right-0 bg-[var(--color-brand-canvas)]/95 backdrop-blur-md border-t border-[var(--color-brand-muted)]/20 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] p-3"
+          initial={prefersReducedMotion ? { opacity: 1 } : { y: '100%' }}
+          animate={prefersReducedMotion ? { opacity: 1 } : { y: 0 }}
+          exit={prefersReducedMotion ? { opacity: 0 } : { y: '100%' }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { type: 'spring', damping: 25, stiffness: 200 }
+          }
+          className="md:hidden fixed bottom-16 left-0 right-0 bg-[var(--color-surface)]/95 backdrop-blur-md border-t border-[var(--color-hairline)] z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] p-3"
         >
           <div className="flex items-center gap-3">
             {/* Image */}
@@ -101,7 +106,7 @@ export default function MobileStickyCartBar({ product }: MobileStickyCartBarProp
             <div className="flex-1 min-w-0 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold text-[var(--color-brand-dark)] truncate">{product.name}</p>
-                <span className="text-xs font-bold text-[var(--color-brand-green-deep)] shrink-0">
+                <span className="text-xs font-bold text-[var(--color-primary)] shrink-0 tabular-nums">
                   {formatCurrency(priceNum)}
                 </span>
               </div>
@@ -115,7 +120,7 @@ export default function MobileStickyCartBar({ product }: MobileStickyCartBarProp
                       setSelectedSize('')
                     }}
                     aria-label="Selecionar cor"
-                    className="w-24 text-xs border border-[var(--color-brand-muted)]/30 rounded-xs px-1.5 py-2 bg-white text-[var(--color-brand-dark)] focus:outline-none focus:border-[var(--color-brand-green-deep)] truncate"
+                    className="w-24 min-h-[36px] text-xs border border-[var(--color-hairline)] rounded-sm px-1.5 py-2 bg-[var(--color-surface)] text-[var(--color-on-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)] truncate"
                   >
                     {uniqueColors.map(c => (
                       <option key={c} value={c}>{c}</option>
@@ -127,7 +132,7 @@ export default function MobileStickyCartBar({ product }: MobileStickyCartBarProp
                   value={selectedSize}
                   onChange={(e) => setSelectedSize(e.target.value)}
                   aria-label="Selecionar tamanho"
-                  className="flex-1 text-xs border border-[var(--color-brand-muted)]/30 rounded-xs px-2 py-2 bg-white text-[var(--color-brand-dark)] focus:outline-none focus:border-[var(--color-brand-green-deep)]"
+                  className="flex-1 min-h-[36px] text-xs border border-[var(--color-hairline)] rounded-sm px-2 py-2 bg-[var(--color-surface)] text-[var(--color-on-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
                 >
                   <option value="" disabled>Tamanho</option>
                   {availableVariants.map(v => (
@@ -135,10 +140,11 @@ export default function MobileStickyCartBar({ product }: MobileStickyCartBarProp
                   ))}
                 </select>
 
-                <button 
+                <button
+                  type="button"
                   onClick={handleAdd}
                   disabled={!selectedSize || isAdding}
-                  className="bg-[var(--color-brand-green-deep)] text-[var(--color-brand-ivory)] text-[10px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-xs disabled:opacity-40 whitespace-nowrap"
+                  className="min-h-[36px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-on-primary)] text-[10px] font-bold uppercase tracking-widest px-3.5 py-2 rounded-sm disabled:opacity-40 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
                 >
                   {isAdding ? '...' : 'Comprar'}
                 </button>

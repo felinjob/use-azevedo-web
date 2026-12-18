@@ -55,3 +55,35 @@ export function formatPhoneInternational(phone: string): string {
   const clean = sanitizeDigits(phone)
   return clean.startsWith('55') ? `+${clean}` : `+55${clean}`
 }
+
+/**
+ * Aplica máscara de CPF (`000.000.000-00`), truncando em 11 dígitos.
+ * Aceita entrada parcial ou colagem com caracteres especiais.
+ */
+export function applyCpfMask(value: string): string {
+  const digits = sanitizeDigits(value).slice(0, 11)
+  return digits
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
+}
+
+/**
+ * Aplica máscara de telefone brasileiro (`(00) 00000-0000` ou `(00) 0000-0000`),
+ * truncando em 11 dígitos e aceitando colagem com caracteres especiais.
+ */
+export function applyPhoneMask(value: string): string {
+  const digits = sanitizeDigits(value).slice(0, 11)
+  return digits
+    .replace(/^(\d{2})(\d)/g, '($1) $2')
+    .replace(/(\d)(\d{4})$/, '$1-$2')
+}
+
+/**
+ * Aplica máscara de CEP (`00000-000`), truncando em 8 dígitos.
+ * Aceita colagem com ou sem hífen.
+ */
+export function applyCepMask(value: string): string {
+  const digits = sanitizeDigits(value).slice(0, 8)
+  return digits.replace(/^(\d{5})(\d)/, '$1-$2')
+}
