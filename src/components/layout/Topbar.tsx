@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 
 const MESSAGES = [
   'Frete Grátis via PAC acima de R$ 199 no PIX ou R$ 299 no Cartão',
@@ -11,7 +10,18 @@ const MESSAGES = [
 
 export default function Topbar() {
   const [index, setIndex] = useState(0)
-  const prefersReducedMotion = useReducedMotion()
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncPreference = () => setPrefersReducedMotion(mediaQuery.matches)
+    const rafId = window.requestAnimationFrame(syncPreference)
+    mediaQuery.addEventListener('change', syncPreference)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      mediaQuery.removeEventListener('change', syncPreference)
+    }
+  }, [])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -24,22 +34,20 @@ export default function Topbar() {
     <div className="bg-[var(--color-primary)] text-[var(--color-on-primary)] py-2 px-4 text-xs font-medium tracking-[0.06em] overflow-hidden relative border-b border-[var(--color-primary-hover)]">
       <div className="container mx-auto flex justify-center md:justify-between items-center gap-2 h-5">
         <div className="w-full text-center md:text-left flex-1 relative h-full overflow-hidden flex items-center justify-center md:justify-start">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={index}
-              initial={prefersReducedMotion ? false : { y: 20 }}
-              animate={{ y: 0 }}
-              exit={prefersReducedMotion ? { y: 0 } : { y: -20 }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { duration: 0.35, ease: 'easeInOut' }
-              }
-              className="absolute inset-x-0 truncate text-[var(--color-on-primary)]"
-            >
-              {MESSAGES[index]}
-            </motion.div>
-          </AnimatePresence>
+          {MESSAGES.map((message, i) => {
+            const isActive = i === index
+            return (
+              <div
+                key={message}
+                aria-hidden={!isActive}
+                className={`absolute inset-x-0 truncate text-[var(--color-on-primary)] transition-opacity duration-300 motion-reduce:transition-none ${
+                  prefersReducedMotion ? 'duration-0 transition-none' : ''
+                } ${isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+              >
+                {message}
+              </div>
+            )
+          })}
         </div>
 
         <div className="hidden md:flex items-center justify-end gap-2 flex-1 text-[var(--color-on-primary)]">

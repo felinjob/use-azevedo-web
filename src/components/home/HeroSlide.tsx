@@ -41,8 +41,11 @@ export default function HeroSlide({ slide, isFirst }: HeroSlideProps) {
           alt=""
           aria-hidden="true"
           fill
+          loading="lazy"
+          fetchPriority="low"
+          decoding="async"
           className="pointer-events-none scale-110 object-cover opacity-55 blur-2xl"
-          sizes="100vw"
+          sizes="(max-width: 640px) 100vw, 50vw"
         />
       )}
 
@@ -59,6 +62,9 @@ export default function HeroSlide({ slide, isFirst }: HeroSlideProps) {
             alt={trimmedTitle || 'Coleção editorial Use Azevedo'}
             fill
             priority={isFirst}
+            loading={isFirst ? 'eager' : 'lazy'}
+            fetchPriority={isFirst ? 'high' : 'low'}
+            decoding={isFirst ? 'sync' : 'async'}
             className={framing.fit === 'contain' ? 'object-contain' : 'object-cover'}
             style={{ objectPosition: `${framing.x}% ${framing.y}%` }}
             sizes="100vw"

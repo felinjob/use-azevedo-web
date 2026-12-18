@@ -60,6 +60,8 @@ export default function CategoryStories({ stories = [] }: CategoryStoriesProps) 
                       alt=""
                       aria-hidden="true"
                       fill
+                      decoding="async"
+                      fetchPriority="low"
                       className="object-cover transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
                       sizes="48px"
                     />

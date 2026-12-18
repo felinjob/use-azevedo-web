@@ -1,15 +1,22 @@
-import prisma from '@/lib/prisma'
 import Hero from '@/components/home/Hero'
 import CategoryStories from '@/components/home/CategoryStories'
+import {
+  getCachedActiveHighlights,
+  type CachedBannerHighlight,
+} from '@/lib/cache/catalog-cache'
 
-export default async function HomeHeroBanner({ isCatalogView }: { isCatalogView: boolean }) {
-  const highlights = await prisma.bannerHighlight.findMany({
-    where: { active: true },
-    orderBy: { order: 'asc' },
-  })
+interface HomeHeroBannerProps {
+  isCatalogView: boolean
+  highlights?: CachedBannerHighlight[]
+}
 
-  const heroSlides = highlights.filter((h) => h.type === 'HERO_SLIDE')
-  const storyCircles = highlights.filter((h) => h.type === 'STORY_CIRCLE')
+export default async function HomeHeroBanner({
+  isCatalogView,
+  highlights,
+}: HomeHeroBannerProps) {
+  const activeHighlights = highlights ?? (await getCachedActiveHighlights())
+  const heroSlides = activeHighlights.filter((h) => h.type === 'HERO_SLIDE')
+  const storyCircles = activeHighlights.filter((h) => h.type === 'STORY_CIRCLE')
 
   return (
     <>

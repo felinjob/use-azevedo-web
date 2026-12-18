@@ -1,7 +1,8 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import prisma from '@/lib/prisma'
+import { CACHE_TAGS } from '@/lib/cache/catalog-cache'
 import { createClient } from '@/lib/supabase/server'
 import {
   archiveOrDeleteProduct,
@@ -30,6 +31,7 @@ function revalidateProductRoutes(
   productId: string,
   slugs: Array<string | null | undefined>
 ) {
+  revalidateTag(CACHE_TAGS.products, { expire: 0 })
   revalidatePath('/admin/produtos')
   revalidatePath(`/admin/produtos/${productId}/editar`)
   revalidatePath('/')
@@ -42,6 +44,7 @@ function revalidateProductRoutes(
   )
 
   for (const slug of uniqueSlugs) {
+    revalidateTag(CACHE_TAGS.product(slug), { expire: 0 })
     revalidatePath(`/produto/${slug}`)
   }
 }

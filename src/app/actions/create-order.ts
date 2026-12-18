@@ -5,6 +5,7 @@ import { PaymentMethod } from '@prisma/client'
 import prisma from '@/lib/prisma'
 import { validateCoupon } from '@/app/actions/validate-coupon'
 import { sanitizeDigits } from '@/lib/formatters'
+import { checkRateLimit, getActionClientIdentifier } from '@/lib/security/rate-limit'
 import {
   calculateFinalOrderTotal,
   calculateOrderPricing,
@@ -23,21 +24,69 @@ interface CreateOrderInput {
   couponCode?: string
 }
 
+const MAX_CART_ITEMS = 50
+const MAX_ITEM_QUANTITY = 99
+const CREATE_ORDER_RATE_LIMIT = { limit: 10, windowMs: 60_000 } as const
+
+class OrderDomainError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'OrderDomainError'
+  }
+}
+
 function generateOrderNumber(): string {
   const randomStr = crypto.randomBytes(4).toString('hex').toUpperCase()
   return `UA-${randomStr}`
 }
 
+function hasValidCartItems(cartItems: CartItem[]): boolean {
+  return cartItems.every(
+    (item) =>
+      typeof item?.variantId === 'string' &&
+      item.variantId.trim().length > 0 &&
+      Number.isInteger(item.quantity) &&
+      item.quantity >= 1 &&
+      item.quantity <= MAX_ITEM_QUANTITY
+  )
+}
+
 /**
  * Orquestra a criação segura e resiliente de pedidos:
+ * - Rate limiting por IP e validação estrita da sacola na borda.
  * - Preços, estoque e frete autoritativos calculados em `calculate-order-totals`.
  * - Persistência atômica de cliente, endereço, cupom, pedido e itens em `prisma.$transaction`.
  * - Geração do link InfinitePay e compensação explícita estritamente FORA da transação.
  */
 export async function createOrder({ formData, cartItems, couponCode }: CreateOrderInput) {
   try {
-    if (!cartItems || cartItems.length === 0) {
+    const clientId = await getActionClientIdentifier()
+    if (clientId) {
+      const rateLimit = checkRateLimit(`create-order:${clientId}`, CREATE_ORDER_RATE_LIMIT)
+      if (!rateLimit.allowed) {
+        return {
+          success: false,
+          error: 'Muitas tentativas de pedido. Aguarde um instante e tente novamente.',
+        }
+      }
+    }
+
+    if (!Array.isArray(cartItems) || cartItems.length === 0) {
       return { success: false, error: 'Sua sacola está vazia.' }
+    }
+
+    if (cartItems.length > MAX_CART_ITEMS) {
+      return {
+        success: false,
+        error: `Limite máximo de ${MAX_CART_ITEMS} itens por pedido excedido.`,
+      }
+    }
+
+    if (!hasValidCartItems(cartItems)) {
+      return {
+        success: false,
+        error: 'Item inválido na sacola. Revise as quantidades e tente novamente.',
+      }
     }
 
     const variantIds = cartItems.map((item) => item.variantId)
@@ -128,7 +177,7 @@ export async function createOrder({ formData, cartItems, couponCode }: CreateOrd
           !freshCoupon.isActive ||
           (freshCoupon.maxUses && freshCoupon.usageCount >= freshCoupon.maxUses)
         ) {
-          throw new Error('O cupom atingiu o limite de usos ou foi desativado.')
+          throw new OrderDomainError('O cupom atingiu o limite de usos ou foi desativado.')
         }
         await tx.coupon.update({
           where: { id: validatedCoupon.id },
@@ -227,13 +276,17 @@ export async function createOrder({ formData, cartItems, couponCode }: CreateOrd
       redirectUrl: paymentUrl,
     }
   } catch (error: unknown) {
+    if (error instanceof OrderDomainError) {
+      return {
+        success: false,
+        error: error.message,
+      }
+    }
+
     console.error('Error creating order:', error)
     return {
       success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : 'Ocorreu um erro ao processar o seu pedido. Tente novamente.',
+      error: 'Ocorreu um erro ao processar o seu pedido. Tente novamente.',
     }
   }
 }

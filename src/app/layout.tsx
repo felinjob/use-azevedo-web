@@ -3,11 +3,8 @@ import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import CartDrawer from "@/components/cart/CartDrawer";
 import WhatsAppFloatingButton from "@/components/common/WhatsAppFloatingButton";
-import SearchModal from "@/components/layout/SearchModal";
 import MobileTabBar from "@/components/layout/MobileTabBar";
-import GlobalSizeGuideModal from "@/components/common/GlobalSizeGuideModal";
-import GlobalExchangePolicyModal from "@/components/common/GlobalExchangePolicyModal";
-import MobileNavDrawer from "@/components/layout/MobileNavDrawer";
+import GlobalOverlays from "@/components/layout/GlobalOverlays";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,10 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         {children}
         <CartDrawer />
-        <SearchModal />
-        <MobileNavDrawer />
-        <GlobalSizeGuideModal />
-        <GlobalExchangePolicyModal />
+        <GlobalOverlays />
         <WhatsAppFloatingButton />
         <MobileTabBar />
       </body>

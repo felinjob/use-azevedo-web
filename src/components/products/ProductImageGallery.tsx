@@ -10,10 +10,7 @@ interface ProductImageGalleryProps {
   productName: string
 }
 
-export default function ProductImageGallery({
-  images,
-  productName,
-}: ProductImageGalleryProps) {
+export default function ProductImageGallery({ images, productName }: ProductImageGalleryProps) {
   const validImages = (images || []).filter((img) => {
     const url = typeof img === 'string' ? img : (img as { url?: string })?.url
     return Boolean(
@@ -26,9 +23,7 @@ export default function ProductImageGallery({
   })
 
   const [selectedIndex, setSelectedIndex] = useState(0)
-  const [zoomStyle, setZoomStyle] = useState<React.CSSProperties>({
-    transform: 'scale(1)',
-  })
+  const [zoomStyle, setZoomStyle] = useState<React.CSSProperties>({ transform: 'scale(1)' })
 
   const totalImages = validImages.length
   const activeIndex = totalImages > 0 ? selectedIndex % totalImages : 0
@@ -61,10 +56,7 @@ export default function ProductImageGallery({
   }
 
   const handleMouseLeave = () => {
-    setZoomStyle({
-      transformOrigin: 'center center',
-      transform: 'scale(1)',
-    })
+    setZoomStyle({ transformOrigin: 'center center', transform: 'scale(1)' })
   }
 
   const currentLabel = String(activeIndex + 1).padStart(2, '0')
@@ -98,11 +90,14 @@ export default function ProductImageGallery({
                   src={img}
                   alt={`${productName} - miniatura ${idx + 1}`}
                   fill
+                  loading="lazy"
+                  fetchPriority="low"
+                  decoding="async"
                   className={cn(
                     'object-cover transition-opacity duration-200 motion-reduce:transition-none',
                     isActive ? 'opacity-100' : 'opacity-80 hover:opacity-100'
                   )}
-                  sizes="96px"
+                  sizes="(max-width: 767px) 80px, 96px"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none'
                   }}
@@ -127,9 +122,12 @@ export default function ProductImageGallery({
               src={activeImage}
               alt={productName}
               fill
-              className="object-cover opacity-100"
               priority
-              sizes="(min-width: 1024px) 58vw, 100vw"
+              loading="eager"
+              fetchPriority="high"
+              decoding="sync"
+              className="object-cover opacity-100"
+              sizes="(max-width: 1023px) calc(100vw - 32px), 58vw"
               onError={(e) => {
                 e.currentTarget.style.display = 'none'
               }}

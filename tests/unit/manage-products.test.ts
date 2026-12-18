@@ -5,6 +5,7 @@ import type { ProductFormInput } from '@/lib/validations/product'
 const mocks = vi.hoisted(() => {
   const getUser = vi.fn()
   const revalidatePath = vi.fn()
+  const revalidateTag = vi.fn()
 
   const txMock = {
     product: {
@@ -37,6 +38,7 @@ const mocks = vi.hoisted(() => {
   return {
     getUser,
     revalidatePath,
+    revalidateTag,
     txMock,
     prisma,
   }
@@ -56,6 +58,7 @@ vi.mock('@/lib/prisma', () => ({
 
 vi.mock('next/cache', () => ({
   revalidatePath: mocks.revalidatePath,
+  revalidateTag: mocks.revalidateTag,
 }))
 
 import {
@@ -545,6 +548,88 @@ describe('manage-products Server Actions (S3.1 — caracterização Admin)', () 
         id: 'prod_1',
         slug: 'vestido-midi-alfaiataria',
       })
+    })
+  })
+
+  describe('invalidação imediata por tags (S6.3 — revalidateTag Next.js 16)', () => {
+    it('chama revalidateTag para products e product:<slug> com { expire: 0 } em createProduct', async () => {
+      const res = await createProduct(buildProductFormState())
+
+      expect(res.success).toBe(true)
+      expect(mocks.revalidateTag).toHaveBeenCalledWith('products', { expire: 0 })
+      expect(mocks.revalidateTag).toHaveBeenCalledWith(
+        'product:vestido-midi-alfaiataria',
+        { expire: 0 }
+      )
+    })
+
+    it('chama revalidateTag para products, slug antigo e slug novo em updateProduct', async () => {
+      mocks.txMock.product.findUnique
+        .mockResolvedValueOnce({ slug: 'vestido-antigo' })
+        .mockResolvedValueOnce(buildDbProduct({ slug: 'vestido-novo-slug' }))
+      mocks.txMock.product.update.mockResolvedValue(
+        buildDbProduct({ slug: 'vestido-novo-slug' })
+      )
+
+      const res = await updateProduct(
+        'prod_1',
+        buildProductFormState({ slug: 'vestido-novo-slug' })
+      )
+
+      expect(res.success).toBe(true)
+      expect(mocks.revalidateTag).toHaveBeenCalledWith('products', { expire: 0 })
+      expect(mocks.revalidateTag).toHaveBeenCalledWith('product:vestido-antigo', {
+        expire: 0,
+      })
+      expect(mocks.revalidateTag).toHaveBeenCalledWith('product:vestido-novo-slug', {
+        expire: 0,
+      })
+    })
+
+    it('chama revalidateTag para products e product:<slug> em toggleProductActive', async () => {
+      const res = await toggleProductActive('prod_1', true)
+
+      expect(res.success).toBe(true)
+      expect(mocks.revalidateTag).toHaveBeenCalledWith('products', { expire: 0 })
+      expect(mocks.revalidateTag).toHaveBeenCalledWith(
+        'product:vestido-midi-alfaiataria',
+        { expire: 0 }
+      )
+    })
+
+    it('chama revalidateTag para products e product:<slug> em deleteProduct (arquivado e excluído)', async () => {
+      mocks.prisma.orderItem.count.mockResolvedValueOnce(2)
+      const archivedRes = await deleteProduct('prod_1')
+
+      expect(archivedRes.success).toBe(true)
+      expect(mocks.revalidateTag).toHaveBeenCalledWith('products', { expire: 0 })
+      expect(mocks.revalidateTag).toHaveBeenCalledWith(
+        'product:vestido-midi-alfaiataria',
+        { expire: 0 }
+      )
+
+      vi.clearAllMocks()
+      mocks.getUser.mockResolvedValue({
+        data: { user: { id: 'admin-1', email: 'admin@useazevedo.com.br' } },
+      })
+      mocks.prisma.orderItem.count.mockResolvedValueOnce(0)
+      mocks.prisma.product.delete.mockResolvedValueOnce(buildDbProduct())
+
+      const deletedRes = await deleteProduct('prod_1')
+
+      expect(deletedRes.success).toBe(true)
+      expect(mocks.revalidateTag).toHaveBeenCalledWith('products', { expire: 0 })
+      expect(mocks.revalidateTag).toHaveBeenCalledWith(
+        'product:vestido-midi-alfaiataria',
+        { expire: 0 }
+      )
+    })
+
+    it('não chama revalidateTag quando payload é rejeitado pela validação Zod', async () => {
+      const res = await createProduct(buildProductFormState({ name: '   ' }))
+
+      expect(res.success).toBe(false)
+      expect(mocks.revalidateTag).not.toHaveBeenCalled()
     })
   })
 })

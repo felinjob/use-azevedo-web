@@ -23,11 +23,17 @@ const prismaMocks = vi.hoisted(() => {
     $transaction: vi.fn(),
   }
 
-  return { prisma, txMock }
+  const revalidateTag = vi.fn()
+
+  return { prisma, txMock, revalidateTag }
 })
 
 vi.mock('@/lib/prisma', () => ({
   default: prismaMocks.prisma,
+}))
+
+vi.mock('next/cache', () => ({
+  revalidateTag: prismaMocks.revalidateTag,
 }))
 
 import { POST } from '@/app/api/webhooks/infinitepay/route'
@@ -357,5 +363,60 @@ describe('POST /api/webhooks/infinitepay (S0.4 — caracterização HMAC P0)', (
       where: { id: 'var_rts' },
       data: { stockQuantity: { decrement: 2 } },
     })
+  })
+
+  it('[S6.5] chama revalidateTag("products", { expire: 0 }) após confirmação atômica do pagamento', async () => {
+    const payload = {
+      order_nsu: 'UA-CACHE001',
+      transaction_nsu: 'IP-TX-CACHE',
+      capture_method: 'pix',
+    }
+    const rawBody = JSON.stringify(payload)
+
+    prismaMocks.prisma.order.findUnique.mockResolvedValue({
+      id: 'ord_cache',
+      orderNumber: 'UA-CACHE001',
+      status: 'PENDING',
+      payment: null,
+      items: [
+        { id: 'oi_1', variantId: 'var_1', quantity: 1, product: { availability: 'READY_TO_SHIP' } },
+      ],
+    })
+    prismaMocks.txMock.order.updateMany.mockResolvedValue({ count: 1 })
+
+    const res = await POST(
+      buildWebhookRequest(rawBody, { 'x-infinitepay-signature': signPayload(rawBody) })
+    )
+
+    expect(res.status).toBe(200)
+    expect(prismaMocks.revalidateTag).toHaveBeenCalledTimes(1)
+    expect(prismaMocks.revalidateTag).toHaveBeenCalledWith('products', { expire: 0 })
+  })
+
+  it('[S6.5] não chama revalidateTag quando entrega duplicada encontra updateMany count === 0', async () => {
+    const payload = {
+      order_nsu: 'UA-DUP001',
+      transaction_nsu: 'IP-TX-DUP',
+      capture_method: 'pix',
+    }
+    const rawBody = JSON.stringify(payload)
+
+    prismaMocks.prisma.order.findUnique.mockResolvedValue({
+      id: 'ord_dup',
+      orderNumber: 'UA-DUP001',
+      status: 'PENDING',
+      payment: null,
+      items: [
+        { id: 'oi_dup', variantId: 'var_dup', quantity: 1, product: { availability: 'READY_TO_SHIP' } },
+      ],
+    })
+    prismaMocks.txMock.order.updateMany.mockResolvedValue({ count: 0 })
+
+    const res = await POST(
+      buildWebhookRequest(rawBody, { 'x-infinitepay-signature': signPayload(rawBody) })
+    )
+
+    expect(res.status).toBe(200)
+    expect(prismaMocks.revalidateTag).not.toHaveBeenCalled()
   })
 })

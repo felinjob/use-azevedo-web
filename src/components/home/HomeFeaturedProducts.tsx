@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import prisma from '@/lib/prisma'
 import ProductCard from '@/components/products/ProductCard'
-import { serializeProduct } from '@/lib/serializers'
+import { getCachedFeaturedProducts } from '@/lib/cache/catalog-cache'
 
 const PRIMARY_CTA =
   'scroll-mb-24 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-[var(--color-primary)] px-7 py-3 text-sm font-medium tracking-[0.02em] text-[var(--color-on-primary)] transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]'
@@ -14,19 +13,10 @@ export default async function HomeFeaturedProducts({
 }) {
   if (isCatalogView) return null
 
-  const featuredProducts = await prisma.product.findMany({
-    where: { active: true, featured: true },
-    orderBy: { createdAt: 'asc' },
-    include: {
-      category: true,
-      variants: true,
-    },
-    take: 4,
-  })
+  const items = await getCachedFeaturedProducts()
 
-  if (featuredProducts.length === 0) return null
+  if (items.length === 0) return null
 
-  const items = featuredProducts.map(serializeProduct)
   const isThreePieceSpread = items.length === 3
 
   return (

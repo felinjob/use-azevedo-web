@@ -20,6 +20,12 @@ const supabaseMocks = vi.hoisted(() => {
     },
   }))
 
+  const sharpToBuffer = vi.fn()
+  const sharpWebp = vi.fn(() => ({ toBuffer: sharpToBuffer }))
+  const sharpResize = vi.fn(() => ({ webp: sharpWebp }))
+  const sharpRotate = vi.fn(() => ({ resize: sharpResize }))
+  const sharpFactory = vi.fn(() => ({ rotate: sharpRotate }))
+
   return {
     getUser,
     upload,
@@ -27,6 +33,11 @@ const supabaseMocks = vi.hoisted(() => {
     from,
     createAdminClient,
     createServerClient,
+    sharpFactory,
+    sharpRotate,
+    sharpResize,
+    sharpWebp,
+    sharpToBuffer,
   }
 })
 
@@ -36,6 +47,10 @@ vi.mock('@/lib/supabase/server', () => ({
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: supabaseMocks.createAdminClient,
+}))
+
+vi.mock('sharp', () => ({
+  default: supabaseMocks.sharpFactory,
 }))
 
 import { POST } from '@/app/api/upload/route'
@@ -61,12 +76,32 @@ function buildUploadRequest(options: {
   })
 }
 
+const MAGIC_HEADERS: Record<string, readonly number[]> = {
+  'image/jpeg': [0xff, 0xd8, 0xff, 0xe0],
+  'image/png': [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  'image/webp': [
+    0x52, 0x49, 0x46, 0x46, // RIFF
+    0x24, 0x00, 0x00, 0x00, // chunk size
+    0x57, 0x45, 0x42, 0x50, // WEBP
+  ],
+  'image/avif': [
+    0x00, 0x00, 0x00, 0x1c, // box size
+    0x66, 0x74, 0x79, 0x70, // ftyp
+    0x61, 0x76, 0x69, 0x66, // avif
+    0x00, 0x00, 0x00, 0x00, // minor version
+  ],
+}
+
 function buildImageFile(
   sizeBytes = 1024,
   type = 'image/webp',
   name = 'peca.webp'
 ): File {
   const bytes = new Uint8Array(sizeBytes)
+  const header = MAGIC_HEADERS[type]
+  if (header) {
+    bytes.set(header.slice(0, sizeBytes), 0)
+  }
   return new File([bytes], name, { type })
 }
 
@@ -92,6 +127,9 @@ describe('POST /api/upload (S3.1 — segurança e limites de upload)', () => {
           'https://use-azevedo.supabase.co/storage/v1/object/public/products/1700000000000-abc123.webp',
       },
     })
+    supabaseMocks.sharpToBuffer.mockResolvedValue(
+      Buffer.from([0x52, 0x49, 0x46, 0x46, 0x10, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50])
+    )
   })
 
   afterEach(() => {
@@ -160,7 +198,7 @@ describe('POST /api/upload (S3.1 — segurança e limites de upload)', () => {
 
     expect(res.status).toBe(415)
     expect(await res.json()).toEqual({
-      error: 'Formato não suportado. Use JPG, PNG ou WEBP.',
+      error: 'Formato não suportado. Use JPG, PNG, WEBP ou AVIF.',
     })
     expect(supabaseMocks.upload).not.toHaveBeenCalled()
   })
@@ -193,11 +231,11 @@ describe('POST /api/upload (S3.1 — segurança e limites de upload)', () => {
     })
     expect(supabaseMocks.from).toHaveBeenCalledWith('banners')
     expect(supabaseMocks.upload).toHaveBeenCalledWith(
-      expect.stringMatching(/\.png$/),
-      expect.any(File),
+      expect.stringMatching(/\.webp$/),
+      expect.any(Uint8Array),
       expect.objectContaining({
         cacheControl: '31536000',
-        contentType: 'image/png',
+        contentType: 'image/webp',
         upsert: false,
       })
     )
@@ -208,7 +246,7 @@ describe('POST /api/upload (S3.1 — segurança e limites de upload)', () => {
     { mime: 'image/png', ext: 'png', bucket: 'products', expectedBucket: 'products' },
     { mime: 'image/webp', ext: 'webp', bucket: 'banners', expectedBucket: 'banners' },
   ])(
-    'faz upload com sucesso para $mime no bucket $expectedBucket usando extensão .$ext',
+    'otimiza via sharp para WebP e faz upload com sucesso de $mime no bucket $expectedBucket',
     async ({ mime, ext, bucket, expectedBucket }) => {
       const req = buildUploadRequest({
         file: buildImageFile(2048, mime, `foto.${ext}`),
@@ -219,12 +257,19 @@ describe('POST /api/upload (S3.1 — segurança e limites de upload)', () => {
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.url).toContain('https://use-azevedo.supabase.co/storage/v1/object/public/')
+      expect(supabaseMocks.sharpFactory).toHaveBeenCalledWith(expect.any(Buffer))
+      expect(supabaseMocks.sharpRotate).toHaveBeenCalledTimes(1)
+      expect(supabaseMocks.sharpResize).toHaveBeenCalledWith({
+        width: 1600,
+        withoutEnlargement: true,
+      })
+      expect(supabaseMocks.sharpWebp).toHaveBeenCalledWith({ quality: 82 })
       expect(supabaseMocks.from).toHaveBeenCalledWith(expectedBucket)
       expect(supabaseMocks.upload).toHaveBeenCalledWith(
-        expect.stringMatching(new RegExp(`\\.${ext}$`)),
-        expect.any(File),
+        expect.stringMatching(/^[0-9a-f-]{36}\.webp$/),
+        expect.any(Uint8Array),
         expect.objectContaining({
-          contentType: mime,
+          contentType: 'image/webp',
           upsert: false,
         })
       )
@@ -257,5 +302,111 @@ describe('POST /api/upload (S3.1 — segurança e limites de upload)', () => {
       error: 'Erro ao fazer upload para o Supabase.',
     })
     expect(errorSpy).toHaveBeenCalled()
+  })
+
+  it('rejeita com 415 arquivo .svg disfarçado de image/jpeg (magic bytes inválidos)', async () => {
+    const svgPayload = new TextEncoder().encode(
+      '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>'
+    )
+    const spoofedFile = new File([svgPayload], 'fake.jpg', { type: 'image/jpeg' })
+    const req = buildUploadRequest({ file: spoofedFile, bucket: 'products' })
+    const res = await POST(req)
+
+    expect(res.status).toBe(415)
+    expect(await res.json()).toEqual({
+      error: 'Conteúdo do arquivo inválido ou incompatível com o formato declarado.',
+    })
+    expect(supabaseMocks.upload).not.toHaveBeenCalled()
+  })
+
+  it('rejeita com 415 arquivo .html disfarçado de image/png (magic bytes inválidos)', async () => {
+    const htmlPayload = new TextEncoder().encode(
+      '<!DOCTYPE html><html><body><script>alert(1)</script></body></html>'
+    )
+    const spoofedFile = new File([htmlPayload], 'page.png', { type: 'image/png' })
+    const req = buildUploadRequest({ file: spoofedFile, bucket: 'products' })
+    const res = await POST(req)
+
+    expect(res.status).toBe(415)
+    expect(await res.json()).toEqual({
+      error: 'Conteúdo do arquivo inválido ou incompatível com o formato declarado.',
+    })
+    expect(supabaseMocks.upload).not.toHaveBeenCalled()
+  })
+
+  it('rejeita com 415 payload zerado/corrompido com MIME image/webp', async () => {
+    const zeroedFile = new File([new Uint8Array(1024)], 'corrupt.webp', {
+      type: 'image/webp',
+    })
+    const req = buildUploadRequest({ file: zeroedFile, bucket: 'products' })
+    const res = await POST(req)
+
+    expect(res.status).toBe(415)
+    expect(await res.json()).toEqual({
+      error: 'Conteúdo do arquivo inválido ou incompatível com o formato declarado.',
+    })
+    expect(supabaseMocks.upload).not.toHaveBeenCalled()
+  })
+
+  it('rejeita com 415 quando o MIME declarado (image/png) diverge dos magic bytes reais (JPEG)', async () => {
+    const jpegBytes = new Uint8Array(512)
+    jpegBytes.set(MAGIC_HEADERS['image/jpeg'], 0)
+    const mismatchedFile = new File([jpegBytes], 'foto.png', { type: 'image/png' })
+    const req = buildUploadRequest({ file: mismatchedFile, bucket: 'products' })
+    const res = await POST(req)
+
+    expect(res.status).toBe(415)
+    expect(await res.json()).toEqual({
+      error: 'Conteúdo do arquivo inválido ou incompatível com o formato declarado.',
+    })
+    expect(supabaseMocks.upload).not.toHaveBeenCalled()
+  })
+
+  it('aceita com 200 upload válido de image/avif com magic bytes ftyp+avif e otimiza para WebP', async () => {
+    const avifFile = buildImageFile(2048, 'image/avif', 'look-editorial.avif')
+    const req = buildUploadRequest({ file: avifFile, bucket: 'products' })
+    const res = await POST(req)
+
+    expect(res.status).toBe(200)
+    expect(supabaseMocks.from).toHaveBeenCalledWith('products')
+    expect(supabaseMocks.sharpWebp).toHaveBeenCalledWith({ quality: 82 })
+    expect(supabaseMocks.upload).toHaveBeenCalledWith(
+      expect.stringMatching(/^[0-9a-f-]{36}\.webp$/),
+      expect.any(Uint8Array),
+      expect.objectContaining({
+        cacheControl: '31536000',
+        contentType: 'image/webp',
+        upsert: false,
+      })
+    )
+  })
+
+  it('sanitiza estritamente nomes com path traversal (../../etc/passwd.jpg) usando UUID + .webp otimizado', async () => {
+    const traversalFile = buildImageFile(1024, 'image/jpeg', '../../etc/passwd.jpg')
+    const req = buildUploadRequest({ file: traversalFile, bucket: 'products' })
+    const res = await POST(req)
+
+    expect(res.status).toBe(200)
+    expect(supabaseMocks.upload).toHaveBeenCalledTimes(1)
+    const [uploadedName] = supabaseMocks.upload.mock.calls[0] as [string, unknown, unknown]
+    expect(uploadedName).toMatch(/^[0-9a-f-]{36}\.webp$/)
+    expect(uploadedName).not.toContain('..')
+    expect(uploadedName).not.toContain('/')
+    expect(uploadedName).not.toContain('\\')
+    expect(uploadedName).not.toContain('passwd')
+  })
+
+  it('[S6.5] rejeita com 415 imagem corrompida que passa nos magic bytes mas falha na decodificação do sharp', async () => {
+    supabaseMocks.sharpToBuffer.mockRejectedValueOnce(new Error('Input buffer contains unsupported image format'))
+
+    const malformedJpeg = buildImageFile(1024, 'image/jpeg', 'corrupt.jpg')
+    const req = buildUploadRequest({ file: malformedJpeg, bucket: 'products' })
+    const res = await POST(req)
+
+    expect(res.status).toBe(415)
+    expect(await res.json()).toEqual({
+      error: 'Conteúdo do arquivo inválido ou incompatível com o formato declarado.',
+    })
+    expect(supabaseMocks.upload).not.toHaveBeenCalled()
   })
 })

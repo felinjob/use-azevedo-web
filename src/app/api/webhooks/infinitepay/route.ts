@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import prisma from '@/lib/prisma';
+import { CACHE_TAGS } from '@/lib/cache/catalog-cache';
 import { PaymentMethod, Prisma } from '@prisma/client';
 import crypto from 'crypto';
 
@@ -80,6 +82,8 @@ export async function POST(req: NextRequest) {
     });
 
     if (order && order.status !== 'PAID') {
+      let transitionedToPaid = false;
+
       await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         // Atomic idempotent transition inside transaction to prevent concurrent double-processing
         const updatedOrder = await tx.order.updateMany({
@@ -90,6 +94,8 @@ export async function POST(req: NextRequest) {
         if (updatedOrder.count === 0) {
           return;
         }
+
+        transitionedToPaid = true;
 
         // Update Payment
         const method = capture_method === 'pix' ? PaymentMethod.PIX : PaymentMethod.CREDIT_CARD;
@@ -124,6 +130,10 @@ export async function POST(req: NextRequest) {
           });
         }
       });
+
+      if (transitionedToPaid) {
+        revalidateTag(CACHE_TAGS.products, { expire: 0 });
+      }
     }
 
     return NextResponse.json({ received: true }, { status: 200 });

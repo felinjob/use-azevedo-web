@@ -14,6 +14,8 @@ interface ProductCardProps {
   product: SerializedProduct
 }
 
+const PRODUCT_CARD_SIZES = '(max-width: 639px) calc(50vw - 24px), (max-width: 1023px) calc(33vw - 32px), 300px'
+
 export default function ProductCard({ product }: ProductCardProps) {
   const { addItem, openCart } = useCartStore()
   const [isAdding, setIsAdding] = useState(false)
@@ -88,11 +90,12 @@ export default function ProductCard({ product }: ProductCardProps) {
                 src={primaryImage}
                 alt={product.name}
                 fill
+                decoding="async"
                 className={cn(
                   'object-cover object-center opacity-100 transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:transform-none',
                   !hasSecondaryImage && 'group-hover:scale-[1.02]'
                 )}
-                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                sizes={PRODUCT_CARD_SIZES}
               />
               {hasSecondaryImage && (
                 <Image
@@ -100,8 +103,11 @@ export default function ProductCard({ product }: ProductCardProps) {
                   alt=""
                   aria-hidden="true"
                   fill
+                  loading="lazy"
+                  fetchPriority="low"
+                  decoding="async"
                   className="object-cover object-center opacity-0 group-hover:opacity-100 group-hover:scale-[1.02] transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none motion-reduce:transform-none"
-                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                  sizes={PRODUCT_CARD_SIZES}
                 />
               )}
             </>

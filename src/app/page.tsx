@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { Prisma, AvailabilityType } from '@prisma/client'
 import Topbar from '@/components/layout/Topbar'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
@@ -10,10 +9,10 @@ import HomeFeaturedProducts from '@/components/home/HomeFeaturedProducts'
 import HomeEditorialManifesto from '@/components/home/HomeEditorialManifesto'
 import ProductCard from '@/components/products/ProductCard'
 import PaginationControls from '@/components/ui/PaginationControls'
-import prisma from '@/lib/prisma'
+import { getCachedActiveHighlights, getCachedHomeCatalog } from '@/lib/cache/catalog-cache'
 import { PAGE_SIZE } from '@/lib/constants'
 import { hasMeaningfulHeroText } from '@/lib/hero-framing'
-import { serializeProduct, type SerializedProduct } from '@/lib/serializers'
+import type { SerializedProduct } from '@/lib/serializers'
 
 export const revalidate = 60 // ISR: Cache na borda por 60s, revalidado via revalidatePath('/')
 
@@ -49,41 +48,26 @@ export default async function Home({ searchParams }: HomePageProps) {
   const params = (await searchParams) || {}
   const { filtro, disponibilidade, categoria, busca, tamanho, ordem, page } = params
   const currentPage = Math.max(1, Number(page) || 1)
-  const where: Prisma.ProductWhereInput = { active: true }
-
-  if (disponibilidade === 'READY_TO_SHIP' || disponibilidade === 'MADE_TO_ORDER') {
-    where.availability = disponibilidade as AvailabilityType
-  }
-  if (categoria) where.category = { slug: categoria }
-  if (busca) {
-    where.OR = [
-      { name: { contains: busca, mode: 'insensitive' } },
-      { description: { contains: busca, mode: 'insensitive' } },
-      { fabricDetails: { contains: busca, mode: 'insensitive' } },
-      { category: { name: { contains: busca, mode: 'insensitive' } } },
-    ]
-  }
-  if (tamanho) where.variants = { some: { size: tamanho, color: { not: '' } } }
-
   const isFiltered = Boolean(filtro || disponibilidade || categoria || busca || tamanho)
   const isCatalogView = Boolean(isFiltered || page || ordem)
-  const orderBy: Prisma.ProductOrderByWithRelationInput =
-    ordem === 'menor-preco' ? { price: 'asc' } : ordem === 'maior-preco' ? { price: 'desc' } : { createdAt: 'desc' }
 
-  const [totalProducts, products, firstHeroSlide] = await Promise.all([
-    prisma.product.count({ where }),
-    prisma.product.findMany({
-      where, orderBy, include: { category: true, variants: true },
-      take: isCatalogView ? PAGE_SIZE : 8,
-      skip: isCatalogView ? (currentPage - 1) * PAGE_SIZE : 0,
+  const [{ totalProducts, products: serializedProducts }, highlights] = await Promise.all([
+    getCachedHomeCatalog({
+      disponibilidade,
+      categoria,
+      busca,
+      tamanho,
+      ordem,
+      page: currentPage,
+      isCatalogView,
     }),
-    !isCatalogView
-      ? prisma.bannerHighlight.findFirst({ where: { active: true, type: 'HERO_SLIDE' }, orderBy: { order: 'asc' }, select: { title: true } })
-      : Promise.resolve(null),
+    getCachedActiveHighlights(),
   ])
 
   const totalPages = Math.ceil(totalProducts / PAGE_SIZE)
-  const serializedProducts = products.map(serializeProduct)
+  const firstHeroSlide = !isCatalogView
+    ? highlights.find((highlight) => highlight.type === 'HERO_SLIDE')
+    : undefined
   const heroHasH1 = Boolean(!isCatalogView && hasMeaningfulHeroText(firstHeroSlide?.title))
   const { title, label: activeFilterLabel } = resolveCollectionMeta(params, isFiltered, isCatalogView)
 
@@ -93,7 +77,7 @@ export default async function Home({ searchParams }: HomePageProps) {
       <Header />
 
       <main>
-        <HomeHeroBanner isCatalogView={isCatalogView} />
+        <HomeHeroBanner isCatalogView={isCatalogView} highlights={highlights} />
 
         <section id="colecao" className="scroll-mt-24 py-10 sm:py-16">
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">

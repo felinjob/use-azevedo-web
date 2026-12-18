@@ -2,14 +2,16 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Metadata } from 'next'
 import { ArrowRight } from 'lucide-react'
-import prisma from '@/lib/prisma'
 import Topbar from '@/components/layout/Topbar'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import ProductDetailsView from '@/components/products/ProductDetailsView'
 import ProductCard from '@/components/products/ProductCard'
 import MobileStickyCartBar from '@/components/products/MobileStickyCartBar'
-import { serializeProduct } from '@/lib/serializers'
+import {
+  getCachedProductBySlug,
+  getCachedRelatedProducts,
+} from '@/lib/cache/catalog-cache'
 
 export const revalidate = 120 // Cache ISR de 2 minutos, revalidado sob demanda ao salvar no admin
 
@@ -17,31 +19,9 @@ interface ProductPageProps {
   params: Promise<{ slug: string }>
 }
 
-async function findActiveProduct(rawSlug: string) {
-  const decodedSlug = decodeURIComponent(rawSlug)
-  const include = { category: true, variants: true } as const
-
-  const exact = await prisma.product.findUnique({
-    where: { slug: decodedSlug, active: true },
-    include,
-  })
-  if (exact) return exact
-
-  return prisma.product.findFirst({
-    where: {
-      active: true,
-      OR: [
-        { slug: { equals: decodedSlug, mode: 'insensitive' } },
-        { name: { equals: decodedSlug, mode: 'insensitive' } },
-      ],
-    },
-    include,
-  })
-}
-
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params
-  const product = await findActiveProduct(slug)
+  const product = await getCachedProductBySlug(slug)
 
   if (!product) {
     return { title: 'Produto não encontrado | Use Azevedo' }
@@ -60,21 +40,18 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params
-  const product = await findActiveProduct(slug)
+  const [product, relatedCandidates] = await Promise.all([
+    getCachedProductBySlug(slug),
+    getCachedRelatedProducts(slug),
+  ])
 
   if (!product) {
     notFound()
   }
 
-  const relatedProducts = await prisma.product.findMany({
-    where: { active: true, id: { not: product.id } },
-    include: { category: true, variants: true },
-    orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
-    take: 4,
-  })
-
-  const serializedProduct = serializeProduct(product)
-  const serializedRelated = relatedProducts.map(serializeProduct)
+  const serializedRelated = relatedCandidates
+    .filter((rel) => rel.id !== product.id)
+    .slice(0, 4)
 
   return (
     <div className="min-h-screen flex flex-col font-sans">
@@ -106,7 +83,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </span>
           </nav>
 
-          <ProductDetailsView product={serializedProduct} />
+          <ProductDetailsView product={product} />
         </div>
 
         {serializedRelated.length > 0 && (
@@ -139,7 +116,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         )}
       </main>
 
-      <MobileStickyCartBar product={serializedProduct} />
+      <MobileStickyCartBar product={product} />
       <Footer />
     </div>
   )

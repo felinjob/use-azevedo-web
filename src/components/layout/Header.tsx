@@ -141,11 +141,23 @@ export default function Header() {
             <a href="https://wa.me/5521978594358" target="_blank" rel="noreferrer" className={`hidden sm:inline-flex ${ICON_BTN_BASE}`} aria-label="WhatsApp">
               <MessageCircle className="w-5 h-5 sm:w-[22px] sm:h-[22px]" />
             </a>
-            <button type="button" onClick={openCart} className={ICON_BTN_CLASS} aria-label="Sacola">
+            <button
+              type="button"
+              onClick={openCart}
+              className={ICON_BTN_CLASS}
+              aria-label={
+                mounted && totalItems > 0
+                  ? `Sacola com ${totalItems} ${totalItems === 1 ? 'item' : 'itens'}`
+                  : 'Sacola'
+              }
+            >
               <span className="relative inline-flex">
-                <ShoppingBag className="w-5 h-5 sm:w-[22px] sm:h-[22px]" />
+                <ShoppingBag className="w-5 h-5 sm:w-[22px] sm:h-[22px]" aria-hidden="true" />
                 {mounted && totalItems > 0 && (
-                  <span className="absolute -top-2 -right-2.5 bg-[var(--color-surface)] text-[var(--color-primary)] font-mono text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center tabular-nums">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-2 -right-2.5 bg-[var(--color-surface)] text-[var(--color-primary)] font-mono text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center tabular-nums"
+                  >
                     {totalItems}
                   </span>
                 )}
