@@ -19,9 +19,8 @@ export default function Footer() {
                 src="/logo-ua.png" 
                 alt="Loja Use Azevedo" 
                 width={80} 
-                height={80} 
-                className="object-contain" 
-                style={{ width: '80px', height: 'auto' }}
+                height={74} 
+                className="w-20 h-auto object-contain" 
               />
             </div>
             <p className="text-sm font-light text-[var(--color-brand-ivory)]/75 leading-relaxed mb-5">

@@ -32,10 +32,9 @@ export default function Header() {
               <Image 
                 src="/logo-ua.png" 
                 alt="Monograma UA" 
-                width={36} 
+                width={39} 
                 height={36} 
-                className="hidden lg:block w-9 h-9 object-contain shrink-0"
-                style={{ width: '36px', height: '36px' }}
+                className="hidden lg:block h-9 w-auto object-contain shrink-0"
               />
               <span className="font-serif text-xl md:text-2xl font-normal tracking-[0.25em] uppercase text-[var(--color-brand-ivory)] whitespace-nowrap">
                 Use Azevedo
