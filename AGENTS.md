@@ -19,10 +19,10 @@ E-commerce **Use Azevedo** (moda feminina mid e plus size, alfaiataria editorial
 - **Build de produção:** `npm run build`
 - **Servidor de produção:** `npm run start`
 - **Linter (ESLint 9):** `npm run lint`
-- **Typecheck estrito:** `npx tsc --noEmit`
+- **Typecheck estrito:** `npm run typecheck` (`npx tsc --noEmit`)
+- **Testes unitários e integração (Vitest):** `npm test` (modo watch: `npm run test:watch`)
+- **Testes E2E, visual e A11y (Playwright + Axe):** `npm run test:e2e`
 - **Cliente Prisma:** `npx prisma generate`
-
-*(Nota: runners `vitest` e `playwright` serão instalados na Sprint 0 conforme `tasks.md`.)*
 
 ## Invariantes Inegociáveis (MVP, Design & Segurança)
 
