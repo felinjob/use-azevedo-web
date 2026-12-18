@@ -46,16 +46,16 @@ export default function DuvidasPage() {
             <section>
               <h2 className="text-xl font-bold text-[var(--color-brand-dark)] flex items-center gap-3 mb-6 border-b border-gray-200 pb-3">
                 <RefreshCcw className="w-6 h-6 text-[var(--color-brand-gold)]" />
-                Trocas e Devoluções
+                Política de Trocas
               </h2>
               <div className="grid gap-6 md:grid-cols-2">
                 <div className="bg-white p-6 border border-gray-100 rounded-sm shadow-sm">
-                  <h3 className="font-bold text-[var(--color-brand-dark)] mb-2">A primeira troca é grátis?</h3>
-                  <p className="text-sm text-gray-600">Sim! A Use Azevedo arca com o frete de envio da sua primeira troca por tamanho ou modelo. Você tem até 7 dias corridos após o recebimento (conforme o Art. 49 do CDC) para solicitar a troca ou devolução pelo nosso WhatsApp.</p>
+                  <h3 className="font-bold text-[var(--color-brand-dark)] mb-2">Qual o prazo e as regras para troca?</h3>
+                  <p className="text-sm text-gray-600">O prazo para solicitar a troca é de 5 dias após o recebimento do pedido, com a etiqueta original afixada e a peça sem sinais de uso. Não realizamos troca da troca e não realizamos devolução de dinheiro.</p>
                 </div>
                 <div className="bg-white p-6 border border-gray-100 rounded-sm shadow-sm">
-                  <h3 className="font-bold text-[var(--color-brand-dark)] mb-2">Posso trocar itens em promoção?</h3>
-                  <p className="text-sm text-gray-600">Peças adquiridas em seções de Bazar ou liquidação final não possuem frete de troca gratuita por tamanho, mantendo-se integralmente garantido o direito legal de arrependimento em até 7 dias corridos.</p>
+                  <h3 className="font-bold text-[var(--color-brand-dark)] mb-2">Quais peças não possuem troca?</h3>
+                  <p className="text-sm text-gray-600">Não realizamos trocas de peças brancas, tule, renda, couro, body, peças com brilhos, tricô/modal, off, vermelho, cores claras e peças promocionais. Pedimos que confira nossas regras antes de finalizar sua compra.</p>
                 </div>
               </div>
             </section>

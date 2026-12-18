@@ -6,6 +6,7 @@ import WhatsAppFloatingButton from "@/components/common/WhatsAppFloatingButton";
 import SearchModal from "@/components/layout/SearchModal";
 import MobileTabBar from "@/components/layout/MobileTabBar";
 import GlobalSizeGuideModal from "@/components/common/GlobalSizeGuideModal";
+import GlobalExchangePolicyModal from "@/components/common/GlobalExchangePolicyModal";
 import MobileNavDrawer from "@/components/layout/MobileNavDrawer";
 
 const geistSans = Geist({
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SearchModal />
         <MobileNavDrawer />
         <GlobalSizeGuideModal />
+        <GlobalExchangePolicyModal />
         <WhatsAppFloatingButton />
         <MobileTabBar />
       </body>

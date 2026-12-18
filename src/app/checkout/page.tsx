@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { checkoutSchema, CheckoutFormData } from '@/lib/validations/checkout'
 import { fetchAddressByCep, calculateShippingOptions } from '@/lib/shipping'
 import { useCartStore } from '@/lib/store/cart'
+import { useUIStore } from '@/lib/store/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 import { AlertCircle, ShoppingBag, Truck, MapPin, User, ChevronLeft } from 'lucide-react'
@@ -46,6 +47,7 @@ const applyCepMask = (v: string) => {
 
 export default function CheckoutPage() {
   const { items, getSubtotal, hasMadeToOrderItems } = useCartStore()
+  const { openExchangePolicy } = useUIStore()
   const [mounted, setMounted] = useState(false)
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
@@ -496,10 +498,17 @@ export default function CheckoutPage() {
                   />
                   <span className="text-xs text-gray-600 leading-relaxed">
                     Declaro que li e concordo com a{' '}
-                    <Link href="/politica-de-trocas" target="_blank" className="underline font-semibold text-[var(--color-brand-green-deep)] hover:text-[var(--color-brand-dark)]">
-                      Política de Trocas e Devoluções
-                    </Link>{' '}
-                    (solicitações em até 7 dias corridos após o recebimento, conforme o Art. 49 do CDC).
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        openExchangePolicy()
+                      }}
+                      className="underline font-semibold text-[var(--color-brand-green-deep)] hover:text-[var(--color-brand-dark)] cursor-pointer"
+                    >
+                      Política de Trocas
+                    </button>{' '}
+                    (prazo de 5 dias após o recebimento, regras de peças não elegíveis e sem devolução de dinheiro).
                   </span>
                 </label>
                 {errors.termsAccepted && <p className="text-red-500 text-xs mt-1">{errors.termsAccepted.message}</p>}

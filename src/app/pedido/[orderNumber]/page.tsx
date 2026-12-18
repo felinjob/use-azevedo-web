@@ -1,11 +1,19 @@
 import prisma from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { CheckCircle, Truck, MapPin, Smartphone } from 'lucide-react'
+import { CheckCircle, Truck, MapPin, Smartphone, RefreshCcw, Clock, AlertTriangle, Repeat, Ban } from 'lucide-react'
 import Topbar from '@/components/layout/Topbar'
 import OrderClientLogic from './OrderClientLogic'
 import OrderStatusClient from './OrderStatusClient'
 import { formatCurrency } from '@/lib/formatters'
+import { EXCHANGE_POLICY_RULES } from '@/lib/exchange-policy'
+
+const RULE_ICONS = {
+  deadline: Clock,
+  exceptions: AlertTriangle,
+  'no-double-exchange': Repeat,
+  'no-refund': Ban,
+} as const
 
 interface OrderSuccessPageProps {
   params: Promise<{ orderNumber: string }>
@@ -69,14 +77,45 @@ export default async function OrderSuccessPage({ params, searchParams }: OrderSu
       <main className="container mx-auto px-4 md:px-8 py-12 max-w-4xl">
         
         {/* Header de Sucesso */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-10 max-w-2xl mx-auto">
           <CheckCircle className="w-16 h-16 text-[var(--color-brand-green-deep)] mx-auto mb-4" />
-          <h1 className="text-3xl font-serif text-[var(--color-brand-dark)] mb-2">Pedido Recebido com Sucesso!</h1>
-          <p className="text-gray-600">
-            Obrigado pela preferência, {order.customer.name.split(' ')[0]}! <br/>
-            Seu número de pedido é <strong>{order.orderNumber}</strong>
+          <h1 className="text-3xl sm:text-4xl font-serif text-[var(--color-brand-dark)] mb-3">
+            Pedido confirmado!
+          </h1>
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed mb-3">
+            A Use Azevedo agradece de coração pela sua compra! Obrigada por confiar em nosso trabalho e escolher nossa loja. Esperamos que você ame cada detalhe do seu look!
+          </p>
+          <p className="text-xs sm:text-sm text-gray-500">
+            Número do seu pedido:{' '}
+            <strong className="text-[var(--color-brand-dark)] font-mono">{order.orderNumber}</strong>
           </p>
         </div>
+
+        {/* Card Sutil: Informações Importantes sobre Trocas */}
+        <section className="mb-10 bg-[var(--color-brand-ivory)] border border-[var(--color-brand-gold)]/35 rounded-sm p-6 sm:p-8 shadow-2xs">
+          <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-[var(--color-brand-gold)]/20">
+            <RefreshCcw className="w-4 h-4 text-[var(--color-brand-green-deep)] shrink-0" />
+            <h2 className="text-base sm:text-lg font-serif text-[var(--color-brand-dark)] font-medium">
+              Informações Importantes sobre Trocas
+            </h2>
+          </div>
+
+          <ul className="space-y-3 text-xs sm:text-sm text-[var(--color-brand-dark)]/85 leading-relaxed">
+            {EXCHANGE_POLICY_RULES.map((rule) => {
+              const Icon = RULE_ICONS[rule.id]
+              return (
+                <li key={rule.id} className="flex items-start gap-3">
+                  <Icon className="w-4 h-4 text-[var(--color-brand-green-deep)] shrink-0 mt-0.5" />
+                  <span>{rule.text}</span>
+                </li>
+              )
+            })}
+          </ul>
+
+          <p className="mt-5 pt-4 border-t border-[var(--color-brand-gold)]/20 text-xs sm:text-sm font-serif italic text-[var(--color-brand-green-deep)]">
+            Com carinho, Equipe Use Azevedo Moda Plus Size
+          </p>
+        </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           

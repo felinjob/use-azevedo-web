@@ -368,10 +368,14 @@ export default async function Home({ searchParams }: HomePageProps) {
                     <RefreshCw className="w-5 h-5" />
                   </div>
                   <h3 className="font-serif text-base font-semibold text-[var(--color-brand-dark)] mb-1">
-                    Primeira Troca Grátis
+                    Trocas em até 5 Dias
                   </h3>
                   <p className="text-xs text-[var(--color-brand-muted)] leading-relaxed">
-                    Compre com tranquilidade: o frete da sua primeira troca é por nossa conta em até 7 dias corridos.
+                    Solicite sua troca em até 5 dias após o recebimento com etiqueta original.{' '}
+                    <Link href="/politica-de-trocas" className="underline text-[var(--color-brand-green-deep)] font-medium">
+                      Ver regras
+                    </Link>
+                    .
                   </p>
                 </div>
 

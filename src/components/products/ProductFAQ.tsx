@@ -22,8 +22,8 @@ const FAQ_ITEMS: FAQItem[] = [
     icon: <Truck className="w-5 h-5 text-[var(--color-brand-green-deep)]" />
   },
   {
-    question: "E se eu precisar trocar o tamanho?",
-    answer: "Você tem até 7 dias corridos após o recebimento para solicitar a troca ou devolução (Art. 49 do CDC). O frete da primeira troca é por nossa conta em peças da coleção regular.",
+    question: "Como funciona a Política de Trocas?",
+    answer: "O prazo para solicitar a troca é de 5 dias após o recebimento, com etiqueta original afixada e sem sinais de uso. Não realizamos trocas de peças brancas, tule, renda, couro, body, peças com brilhos, tricô/modal, off, vermelho, cores claras e peças promocionais. Não realizamos troca da troca nem devolução de dinheiro.",
     icon: <RefreshCcw className="w-5 h-5 text-[var(--color-brand-green-deep)]" />
   }
 ]

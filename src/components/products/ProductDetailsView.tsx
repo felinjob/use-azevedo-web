@@ -8,6 +8,7 @@ import ProductFAQ from './ProductFAQ'
 import { MessageCircle, ShoppingBag, Truck, ArrowLeftRight, AlertCircle, Sparkles, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useCartStore } from '@/lib/store/cart'
+import { useUIStore } from '@/lib/store/ui'
 import { SerializedProduct } from '@/lib/serializers'
 import {
   parseFabricAndFitMeta,
@@ -70,6 +71,7 @@ export default function ProductDetailsView({ product }: ProductDetailsViewProps)
   const { fabricText, fitMeta, hasAnyFitMeta } = parseFabricAndFitMeta(product.fabricDetails)
 
   const { addItem, openCart } = useCartStore()
+  const { openExchangePolicy } = useUIStore()
 
   const isReadyToShip = product.availability === 'READY_TO_SHIP'
   const priceNum = Number(product.price)
@@ -467,8 +469,18 @@ export default function ProductDetailsView({ product }: ProductDetailsViewProps)
           <div className="flex items-start gap-3">
             <ArrowLeftRight className="w-5 h-5 text-[var(--color-brand-green-deep)] shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-bold text-[var(--color-brand-dark)]">Primeira troca por nossa conta</p>
-              <p className="text-xs text-[var(--color-brand-muted)]">Você tem até 7 dias corridos após o recebimento para solicitar troca ou devolução com total tranquilidade.</p>
+              <p className="text-sm font-bold text-[var(--color-brand-dark)]">Política de Trocas</p>
+              <p className="text-xs text-[var(--color-brand-muted)]">
+                Prazo de 5 dias após o recebimento com etiqueta original e sem sinais de uso.{' '}
+                <button
+                  type="button"
+                  onClick={openExchangePolicy}
+                  className="underline font-semibold text-[var(--color-brand-green-deep)] hover:text-[var(--color-brand-dark)] cursor-pointer"
+                >
+                  Confira as regras antes de comprar
+                </button>
+                .
+              </p>
             </div>
           </div>
         </div>

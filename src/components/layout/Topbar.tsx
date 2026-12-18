@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 const MESSAGES = [
   "Frete Grátis via PAC acima de R$ 199 no PIX ou R$ 299 no Cartão",
   "Dúvida na numeração? Use o Consultor de Caimento na página da peça",
-  "Modelagem autoral do 44 ao 56+ • Primeira troca por nossa conta"
+  "Modelagem autoral do 44 ao 56+ • Confira nossa Política de Trocas"
 ]
 
 export default function Topbar() {

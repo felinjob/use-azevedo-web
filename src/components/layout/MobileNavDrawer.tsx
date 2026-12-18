@@ -200,7 +200,7 @@ export default function MobileNavDrawer() {
                     className="flex items-center gap-2.5 py-2 text-[var(--color-brand-ivory)]/80 hover:text-[var(--color-brand-ivory)] transition-colors"
                   >
                     <RefreshCw className="w-4 h-4 text-[var(--color-brand-ivory)]/60" />
-                    Política de Trocas & Devoluções
+                    Política de Trocas
                   </Link>
                   <Link
                     href="/sobre"
