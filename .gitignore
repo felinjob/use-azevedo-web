@@ -50,6 +50,8 @@ CLAUDE.md
 erros.txt
 .gemini/
 .ia/
+docs/storage-migration-log.json
+docs/storage-orphans-removed.json
 
 
 .vercel

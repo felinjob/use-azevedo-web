@@ -21,10 +21,14 @@ describe('formatters — moeda, data e sanitização', () => {
     expect(formatDate('2026-10-01T12:00:00Z')).toBe('01/10/2026')
   })
 
-  it('sanitiza dígitos e formata telefone internacional', () => {
+  it('sanitiza dígitos e formata telefone internacional (incluindo DDD 55 e +55)', () => {
     expect(sanitizeDigits('(21) 99999-8888')).toBe('21999998888')
     expect(formatPhoneInternational('(21) 99999-8888')).toBe('+5521999998888')
     expect(formatPhoneInternational('+55 21 99999-8888')).toBe('+5521999998888')
+    expect(formatPhoneInternational('552133334444')).toBe('+552133334444')
+    expect(formatPhoneInternational('(55) 99999-8888')).toBe('+5555999998888')
+    expect(formatPhoneInternational('(55) 3333-4444')).toBe('+555533334444')
+    expect(formatPhoneInternational('+55 (55) 99999-8888')).toBe('+5555999998888')
   })
 })
 
@@ -54,9 +58,14 @@ describe('applyPhoneMask', () => {
     expect(applyPhoneMask('21999998888')).toBe('(21) 99999-8888')
   })
 
-  it('aceita colagem formatada e trunca acima de 11 dígitos', () => {
+  it('aceita colagem formatada, remove DDI +55 em autofill e preserva DDD 55', () => {
     expect(applyPhoneMask('(21) 99999-8888')).toBe('(21) 99999-8888')
     expect(applyPhoneMask('21999998888123')).toBe('(21) 99999-8888')
+    expect(applyPhoneMask('+55 (21) 99999-8888')).toBe('(21) 99999-8888')
+    expect(applyPhoneMask('5521999998888')).toBe('(21) 99999-8888')
+    expect(applyPhoneMask('+55 (21) 3333-4444')).toBe('(21) 3333-4444')
+    expect(applyPhoneMask('(55) 99999-8888')).toBe('(55) 99999-8888')
+    expect(applyPhoneMask('+55 (55) 99999-8888')).toBe('(55) 99999-8888')
   })
 })
 

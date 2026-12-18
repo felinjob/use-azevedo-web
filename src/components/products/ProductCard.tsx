@@ -81,6 +81,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface-subtle)] rounded-sm">
         <Link
           href={`/produto/${safeSlug}`}
+          prefetch={false}
           aria-label={!primaryImage ? product.name : undefined}
           className="absolute inset-0 block w-full h-full rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
         >
@@ -145,6 +146,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       <div className="flex flex-col items-start gap-1 px-0.5">
         <Link
           href={`/produto/${safeSlug}`}
+          prefetch={false}
           className="block w-full rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
         >
           <h3 className="font-serif text-[15px] leading-[1.3] sm:text-[18px] sm:leading-[1.28] tracking-[-0.005em] font-normal text-[var(--color-on-surface)] group-hover:text-[var(--color-primary)] transition-colors motion-reduce:transition-none line-clamp-2">
