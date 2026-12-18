@@ -40,11 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Agent Files
-.agents/
-AGENTS.md
+# Agent Files (AGENTS.md, DESIGN.md, tasks.md e .agents/ são versionados para Git worktrees)
+.agents/hooks/.logs/
 CLAUDE.md
-skills-lock.json
 erros.txt
 .gemini/
 .ia/
