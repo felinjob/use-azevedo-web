@@ -67,16 +67,29 @@ export async function POST(req: NextRequest) {
 
     const order = await prisma.order.findUnique({
       where: { orderNumber: order_nsu },
-      include: { items: true, payment: true }
+      include: {
+        items: {
+          include: {
+            product: {
+              select: { availability: true }
+            }
+          }
+        },
+        payment: true
+      }
     });
 
     if (order && order.status !== 'PAID') {
       await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-        // Update Order
-        await tx.order.update({
-          where: { id: order.id },
+        // Atomic idempotent transition inside transaction to prevent concurrent double-processing
+        const updatedOrder = await tx.order.updateMany({
+          where: { id: order.id, status: { not: 'PAID' } },
           data: { status: 'PAID' }
         });
+
+        if (updatedOrder.count === 0) {
+          return;
+        }
 
         // Update Payment
         const method = capture_method === 'pix' ? PaymentMethod.PIX : PaymentMethod.CREDIT_CARD;
@@ -100,8 +113,11 @@ export async function POST(req: NextRequest) {
           }
         });
 
-        // Decrement stock
+        // Decrement physical stock only for READY_TO_SHIP products (never MADE_TO_ORDER)
         for (const item of order.items) {
+          if (item.product.availability !== 'READY_TO_SHIP') {
+            continue;
+          }
           await tx.productVariant.update({
             where: { id: item.variantId },
             data: { stockQuantity: { decrement: item.quantity } }
