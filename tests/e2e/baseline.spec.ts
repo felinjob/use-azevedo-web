@@ -37,6 +37,28 @@ async function waitForPageReady(page: Page) {
   await page.waitForLoadState('load')
   await page.evaluate(async () => {
     await document.fonts.ready
+    const step = Math.max(window.innerHeight, 600)
+    const maxY = document.documentElement.scrollHeight
+    for (let y = 0; y <= maxY; y += step) {
+      window.scrollTo({ top: y, behavior: 'instant' })
+      await new Promise((r) => window.setTimeout(r, 80))
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    await new Promise((r) => window.setTimeout(r, 250))
+    await Promise.all(
+      Array.from(document.querySelectorAll('img')).map((img) => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+        return new Promise<void>((resolve) => {
+          const timer = window.setTimeout(resolve, 6000)
+          const done = () => {
+            window.clearTimeout(timer)
+            resolve()
+          }
+          img.addEventListener('load', done, { once: true })
+          img.addEventListener('error', done, { once: true })
+        })
+      })
+    )
   })
 }
 

@@ -62,7 +62,7 @@ export default function HeroInteractivePreview({
         ))}
       </div>
 
-      <div className="border border-hairline rounded-md overflow-hidden bg-on-surface">
+      <div className="border border-hairline rounded-md overflow-hidden bg-[var(--color-primary-deep)]">
         <div
           ref={previewContainerRef}
           tabIndex={0}
@@ -93,23 +93,23 @@ export default function HeroInteractivePreview({
               sizes="800px"
             />
           </div>
-          {framing.overlay > 0 && (
-            <div className="absolute inset-0 bg-on-surface pointer-events-none transition-opacity" style={{ opacity: framing.overlay / 100 }} />
+          {!isCleanArtMode && framing.overlay > 0 && (
+            <div className="absolute inset-0 bg-[var(--color-primary-deep)] pointer-events-none transition-opacity" style={{ opacity: framing.overlay / 100 }} />
           )}
           {!isCleanArtMode && (title.trim() || subtitle.trim() || framing.showButton) && (
-            <div className="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
-              <div className="text-center max-w-lg">
-                {title.trim() && <h4 className="font-serif text-xl sm:text-3xl text-on-primary mb-2 leading-tight">{title}</h4>}
-                {subtitle.trim() && <p className="text-xs sm:text-sm text-on-primary/90 mb-4 font-light line-clamp-2">{subtitle}</p>}
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--color-primary-deep)]/95 via-[var(--color-primary-deep)]/70 to-transparent pt-12 pb-4 px-4 sm:pb-5 sm:px-6 pointer-events-none">
+              <div className="text-left max-w-md">
+                {title.trim() && <h4 className="font-serif text-lg sm:text-2xl font-semibold text-on-primary mb-1.5 leading-tight">{title}</h4>}
+                {subtitle.trim() && <p className="text-xs sm:text-sm text-on-primary mb-3 leading-snug line-clamp-2">{subtitle}</p>}
                 {framing.showButton && (
-                  <span className="inline-block bg-surface text-primary px-4 py-2 uppercase tracking-[0.2em] text-[10px] font-bold">
+                  <span className="inline-block rounded-sm bg-surface text-primary px-3.5 py-2 uppercase tracking-[0.14em] text-[10px] font-semibold">
                     Explorar Coleção
                   </span>
                 )}
               </div>
             </div>
           )}
-          <div className="absolute top-2.5 left-2.5 bg-on-surface/80 text-on-primary text-[10px] px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none font-mono">
+          <div className="absolute top-2.5 left-2.5 bg-[var(--color-primary-deep)]/90 text-[var(--color-accent-on-dark)] text-[10px] px-2.5 py-1 rounded-sm flex items-center gap-1.5 pointer-events-none font-mono tabular-nums">
             <Move className="w-3 h-3" />
             <span>({framing.x}%, {framing.y}%)</span>
           </div>

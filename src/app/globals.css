@@ -9,15 +9,19 @@
   /* ── Use Azevedo Semantic Palette (DESIGN.md — OKLCH) ── */
   --color-primary: oklch(31.4% 0.065 157.8);
   --color-primary-hover: oklch(34.9% 0.068 158.9);
+  --color-primary-deep: oklch(22.5% 0.048 158.2);
   --color-on-primary: oklch(98.0% 0.005 78.3);
   --color-surface: oklch(98.0% 0.005 78.3);
   --color-surface-subtle: oklch(95.6% 0.011 84.6);
+  --color-surface-editorial: oklch(94.6% 0.013 84.4);
   --color-on-surface: oklch(24.0% 0.026 160.3);
-  --color-on-surface-muted: oklch(52.0% 0.027 161.0);
+  --color-on-surface-muted: oklch(50.0% 0.027 161.0);
   --color-accent: oklch(60.0% 0.088 82.6);
+  --color-accent-on-dark: oklch(72.0% 0.088 82.6);
   --color-accent-subtle: oklch(92.7% 0.025 83.4);
   --color-hairline: oklch(88.5% 0.014 84.0);
   --color-focus-ring: oklch(34.9% 0.068 158.9);
+  --color-focus-ring-inverse: oklch(92.7% 0.025 83.4);
   --color-error: oklch(46.8% 0.152 24.9);
   --color-on-error: oklch(98.0% 0.005 78.3);
 

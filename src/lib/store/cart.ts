@@ -110,6 +110,7 @@ export const useCartStore = create<CartStore>()(
     }),
     {
       name: '@useazevedo:cart',
+      partialize: (state) => ({ items: state.items }),
     }
   )
 )

@@ -2,6 +2,8 @@
 
 import { cn } from '@/lib/utils'
 
+const MAX_VISIBLE_SWATCHES = 4
+
 interface ProductCardColorSwatchesProps {
   colors: Array<[string, string]>
   activeColor: string
@@ -15,39 +17,50 @@ export default function ProductCardColorSwatches({
 }: ProductCardColorSwatchesProps) {
   if (colors.length === 0) return null
 
+  const visibleColors = colors.slice(0, MAX_VISIBLE_SWATCHES)
+  const remainingCount = Math.max(0, colors.length - MAX_VISIBLE_SWATCHES)
+
   return (
-    <div className="flex flex-wrap items-center gap-0.5 mt-2 -ml-1">
-      {colors.map(([colorName, colorHex]) => {
-        const isSelected = activeColor === colorName
-        return (
-          <button
-            key={colorName}
-            type="button"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              onSelectColor(colorName)
-            }}
-            title={colorName}
-            aria-label={`Cor ${colorName}`}
-            aria-pressed={isSelected}
-            className="group/swatch w-6 h-6 inline-flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus-ring)] cursor-pointer"
+    <div className="relative z-10 mt-1 flex w-full min-w-0 flex-col gap-1">
+      <div className="flex items-center gap-1" role="group" aria-label="Cores disponíveis">
+        {visibleColors.map(([colorName, colorHex]) => {
+          const isSelected = activeColor === colorName
+          return (
+            <button
+              key={colorName}
+              type="button"
+              onClick={() => onSelectColor(colorName)}
+              title={colorName}
+              aria-label={`Cor ${colorName}`}
+              aria-pressed={isSelected}
+              className="group/swatch w-8 h-8 sm:w-7 sm:h-7 inline-flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)] cursor-pointer"
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'w-4 h-4 rounded-full border transition-transform motion-reduce:transition-none motion-reduce:transform-none',
+                  isSelected
+                    ? 'ring-1 ring-offset-1 ring-offset-[var(--color-surface)] ring-[var(--color-primary)] border-[var(--color-surface)] scale-110'
+                    : 'border-[var(--color-hairline)] group-hover/swatch:scale-110'
+                )}
+                style={{ backgroundColor: colorHex }}
+              />
+            </button>
+          )
+        })}
+        {remainingCount > 0 && (
+          <span
+            className="text-xs font-mono text-[var(--color-on-surface-muted)] pl-0.5 tabular-nums"
+            aria-label={`Mais ${remainingCount} ${remainingCount === 1 ? 'cor disponível' : 'cores disponíveis'}`}
           >
-            <span
-              aria-hidden="true"
-              className={cn(
-                'w-4 h-4 rounded-full border transition-transform',
-                isSelected
-                  ? 'ring-1 ring-offset-1 ring-[var(--color-primary)] border-white scale-110'
-                  : 'border-black/25 group-hover/swatch:scale-110'
-              )}
-              style={{ backgroundColor: colorHex }}
-            />
-          </button>
-        )
-      })}
-      {colors.length > 1 && (
-        <span className="text-[10px] text-[var(--color-on-surface-muted)] ml-1">{activeColor}</span>
+            +{remainingCount}
+          </span>
+        )}
+      </div>
+      {activeColor && (
+        <p className="text-xs text-[var(--color-on-surface-muted)] truncate">
+          {activeColor}
+        </p>
       )}
     </div>
   )

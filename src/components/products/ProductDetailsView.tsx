@@ -29,13 +29,13 @@ export default function ProductDetailsView({ product }: ProductDetailsViewProps)
     hasOnlyTamanhoUnico ? 'Tamanho Único' : ''
   )
 
-  const uniqueColorsMap = new Map<string, string>()
-  product.variants.forEach((v) => {
-    if (v.color && v.colorHex) {
-      uniqueColorsMap.set(v.color, v.colorHex)
-    }
-  })
-  const uniqueColors = Array.from(uniqueColorsMap.entries())
+  const uniqueColors = Array.from(
+    new Map(
+      product.variants
+        .filter((v) => v.color && v.colorHex)
+        .map((v) => [v.color, v.colorHex] as [string, string])
+    ).entries()
+  )
   const [selectedColor, setSelectedColor] = useState<string>(
     uniqueColors.length > 0 ? uniqueColors[0][0] : 'Única'
   )
@@ -54,14 +54,12 @@ export default function ProductDetailsView({ product }: ProductDetailsViewProps)
     userSelectedSize ||
     (savedProfileSize &&
     product.variants.some(
-      (v) =>
-        v.color === selectedColor && v.size === savedProfileSize && v.stockQuantity > 0
+      (v) => v.color === selectedColor && v.size === savedProfileSize && v.stockQuantity > 0
     )
       ? savedProfileSize
       : '')
 
   const { fabricText, fitMeta, hasAnyFitMeta } = parseFabricAndFitMeta(product.fabricDetails)
-
   const { addItem, openCart } = useCartStore()
   const { openExchangePolicy } = useUIStore()
 
@@ -71,10 +69,7 @@ export default function ProductDetailsView({ product }: ProductDetailsViewProps)
 
   const handleSelectColor = (colorName: string) => {
     setSelectedColor(colorName)
-    const sizeExistsInNewColor = product.variants.some(
-      (v) => v.color === colorName && v.size === selectedSize
-    )
-    if (!sizeExistsInNewColor) {
+    if (!product.variants.some((v) => v.color === colorName && v.size === selectedSize)) {
       setSelectedSize('')
     }
   }
@@ -123,54 +118,63 @@ export default function ProductDetailsView({ product }: ProductDetailsViewProps)
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-      <ProductImageGallery images={product.images} productName={product.name} />
-
-      <div className="flex flex-col py-4">
-        <span className="text-xs uppercase tracking-[0.2em] text-[var(--color-on-surface-muted)] mb-3">
-          {product.category.name}
-        </span>
-
-        <h1 className="text-3xl md:text-4xl font-serif text-[var(--color-on-surface)] mb-4">
-          {product.name}
-        </h1>
-
-        <div className="flex items-end gap-3 mb-6">
-          <span className="text-2xl font-bold text-[var(--color-primary)] tabular-nums">
-            {formatCurrency(priceNum)}
-          </span>
-          {product.originalPrice && (
-            <span className="text-lg text-[var(--color-on-surface-muted)] line-through mb-0.5 tabular-nums">
-              {formatCurrency(Number(product.originalPrice))}
-            </span>
-          )}
+    <div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="lg:col-span-7">
+          <ProductImageGallery images={product.images} productName={product.name} />
         </div>
 
-        <p className="text-sm text-[var(--color-on-surface-muted)] mb-8">
-          ou em até <strong className="tabular-nums">12x de R$ {installmentValue}</strong> no
-          cartão de crédito
-        </p>
+        <div className="lg:col-span-5 lg:sticky lg:top-28 self-start flex flex-col">
+          <span className="text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-on-surface-muted)] mb-2.5">
+            {product.category.name}
+          </span>
 
-        <ProductVariantSelector
-          variants={product.variants}
-          uniqueColors={uniqueColors}
-          selectedColor={selectedColor}
-          onSelectColor={handleSelectColor}
-          selectedSize={selectedSize}
-          onSelectSize={handleSelectSize}
-          savedProfileSize={savedProfileSize}
-          showSizeError={showSizeError}
-          onOpenFitFinder={() => setIsFitFinderOpen(true)}
-          onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
-        />
+          <h1 className="font-serif text-[32px] md:text-[36px] font-semibold leading-[1.18] tracking-[-0.015em] text-[var(--color-on-surface)] mb-4">
+            {product.name}
+          </h1>
 
-        <ProductCtaBlock
-          isReadyToShip={isReadyToShip}
-          productionTimeDays={product.productionTimeDays}
-          onAddToCart={handleAddToCart}
-          onWhatsAppClick={handleWhatsAppClick}
-        />
+          <div className="flex items-baseline gap-3 mb-1.5">
+            <span className="font-mono text-2xl font-medium text-[var(--color-primary)] tabular-nums">
+              {formatCurrency(priceNum)}
+            </span>
+            {product.originalPrice && (
+              <span className="font-mono text-base text-[var(--color-on-surface-muted)] line-through tabular-nums">
+                {formatCurrency(Number(product.originalPrice))}
+              </span>
+            )}
+          </div>
 
+          <p className="text-sm text-[var(--color-on-surface-muted)] pb-6 mb-6 border-b border-[var(--color-hairline)]">
+            ou em até{' '}
+            <strong className="font-mono font-medium text-[var(--color-on-surface)] tabular-nums">
+              12x de R$ {installmentValue}
+            </strong>{' '}
+            no cartão de crédito
+          </p>
+
+          <ProductVariantSelector
+            variants={product.variants}
+            uniqueColors={uniqueColors}
+            selectedColor={selectedColor}
+            onSelectColor={handleSelectColor}
+            selectedSize={selectedSize}
+            onSelectSize={handleSelectSize}
+            savedProfileSize={savedProfileSize}
+            showSizeError={showSizeError}
+            onOpenFitFinder={() => setIsFitFinderOpen(true)}
+            onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+          />
+
+          <ProductCtaBlock
+            isReadyToShip={isReadyToShip}
+            productionTimeDays={product.productionTimeDays}
+            onAddToCart={handleAddToCart}
+            onWhatsAppClick={handleWhatsAppClick}
+          />
+        </div>
+      </div>
+
+      <div className="mt-14 pt-12 border-t border-[var(--color-hairline)]">
         <ProductFitDetails
           description={product.description}
           fabricText={fabricText}
@@ -180,18 +184,8 @@ export default function ProductDetailsView({ product }: ProductDetailsViewProps)
         />
       </div>
 
-      <SizeGuideModal
-        isOpen={isSizeGuideOpen}
-        onClose={() => setIsSizeGuideOpen(false)}
-        variants={product.variants}
-      />
-
-      <FitFinderModal
-        isOpen={isFitFinderOpen}
-        onClose={() => setIsFitFinderOpen(false)}
-        variants={product.variants}
-        onSelectSize={handleSelectSize}
-      />
+      <SizeGuideModal isOpen={isSizeGuideOpen} onClose={() => setIsSizeGuideOpen(false)} variants={product.variants} />
+      <FitFinderModal isOpen={isFitFinderOpen} onClose={() => setIsFitFinderOpen(false)} variants={product.variants} onSelectSize={handleSelectSize} />
     </div>
   )
 }

@@ -41,12 +41,10 @@ const REQUIRED_ROOT_CONTRACTS = [
 
 // Componentes legados anteriores à refatoração com teto congelado (não podem crescer)
 const FROZEN_LEGACY_TSX_CEILINGS = {
-  'src/app/page.tsx': 404,
   'src/app/pedido/[orderNumber]/page.tsx': 234,
   'src/app/rastreio/page.tsx': 226,
   'src/components/admin/ImageUploader.tsx': 245,
   'src/components/admin/PersonalizacaoClient.tsx': 347,
-  'src/components/cart/CartDrawer.tsx': 214,
   'src/components/layout/MobileNavDrawer.tsx': 238,
   'src/components/layout/SearchModal.tsx': 222,
   'src/components/products/FitFinderModal.tsx': 426,
